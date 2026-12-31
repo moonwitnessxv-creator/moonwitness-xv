@@ -5,14 +5,15 @@ import {
   type Score,
   type Charge,
 } from "@moonwitness/client";
-const api = client();
+
 const el = (id: string) => document.getElementById(id)!;
 const pct = (x: number | null) => (x === null ? "—" : x.toFixed(2) + "%");
 const summary = (s: Score) => s.raw + " / " + pct(s.index);
 const report = (error: unknown) => {
   el("notice").textContent = String(error);
 };
-export async function start() {
+export async function start(company?: number) {
+  const api = client("", company);
   const sample: Analysis = await (await fetch("/sample.json")).json();
   let draft = structuredClone(sample);
   let version = 0;

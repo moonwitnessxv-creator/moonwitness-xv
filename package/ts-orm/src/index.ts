@@ -16,6 +16,9 @@ export async function connect(reg: Registry, clientUrl: string) {
     const properties: Record<string, any> = {
       id: { type: "integer", primary: true, autoincrement: true },
     };
+    if (m.scoped)
+      for (const name of ["xv_company", "xv_owner"])
+        properties[name] = { type: "integer", nullable: true, fieldName: name };
     for (const [key, f] of Object.entries(m.fields)) {
       properties[key] = {
         ...(f.target
@@ -31,7 +34,19 @@ export async function connect(reg: Registry, clientUrl: string) {
         ...(f.default !== undefined ? { default: f.default } : {}),
       };
     }
-    return new EntitySchema({ name: m.table!, tableName: m.table, properties });
+    return new EntitySchema<Record<string, any>>({
+      name: m.table!,
+      tableName: m.table,
+      indexes: m.scoped
+        ? [
+            {
+              name: m.table + "_scope_idx",
+              properties: ["xv_company", "xv_owner"],
+            },
+          ]
+        : [],
+      properties,
+    });
   });
   return MikroORM.init({
     clientUrl,
@@ -62,6 +77,14 @@ export type Actor = {
   groups: string[];
   permissions: string[];
   superuser: boolean;
+  companies?: {
+    id: number;
+    name: string;
+    workspace_id: number;
+    workspace: string;
+  }[];
+  company?: number;
+  ownOnly?: string[];
 };
 export class Environment {
   private readonly context = new AsyncLocalStorage<EntityManager>();
@@ -74,7 +97,18 @@ export class Environment {
     return new Environment(this.registry, this.em, user);
   }
   allows(name: string, op: string) {
-    if (this.user && ["res.user", "res.group"].includes(name) && op !== "read")
+    if (
+      this.user &&
+      [
+        "res.user",
+        "res.group",
+        "res.company",
+        "res.language",
+        "res.country",
+        "res.currency",
+      ].includes(name) &&
+      op !== "read"
+    )
       return false;
     return (
       !this.user ||
@@ -96,6 +130,7 @@ export class Environment {
       () => this.current(),
       this.registry.prepareCreate.get(name),
       (op) => this.allows(name, op),
+      this.user,
     );
   }
 }
@@ -105,11 +140,35 @@ class Recordset {
     private manager: () => EntityManager,
     private prepare: ((data: Data) => Data) | undefined,
     private allows: (op: Operation) => boolean,
+    private actor?: Actor,
   ) {}
   private check(op: Operation) {
     if (!this.allows(op) || !this.model.access.includes(op))
       fail("Access denied", 403);
     return this.model.table!;
+  }
+  private async scope(op: Operation): Promise<Data> {
+    const a = this.actor;
+    if (this.model.scoped) {
+      if (!a?.company) fail("Select a company", 403);
+      const own =
+        op === "create" ||
+        (!a.superuser && a.ownOnly?.includes(this.model.name + ":" + op));
+      return { xv_company: a.company, ...(own ? { xv_owner: a.id } : {}) };
+    }
+    if (!a?.companies) return {};
+    if (!a.company) fail("Select a company", 403);
+    if (this.model.name === "res.company") return { id: a.company };
+    if (this.model.name === "res.user") {
+      const rows = await this.manager().execute(
+        "select user_id from xv_company_access where company_id=? union select bot_id from xv_auth_install union select ?::int as user_id",
+        [a.company, a.id],
+      );
+      return { id: { $in: rows.map((r) => r.user_id) } };
+    }
+    if (this.model.name === "res.group" && !a.superuser)
+      return { name: { $in: a.groups } };
+    return {};
   }
   private values(data: unknown, creating = false) {
     const values = { ...object(data) };
@@ -161,11 +220,15 @@ class Recordset {
       if (key === "id") where.id = id(value);
       else Object.assign(where, this.values({ [key]: value }));
     }
-    return this.manager().find<Data>(table, where, {
-      limit,
-      offset,
-      orderBy: { id: "asc" },
-    });
+    return this.manager().find<Data>(
+      table,
+      { $and: [where, await this.scope("read")] },
+      {
+        limit,
+        offset,
+        orderBy: { id: "asc" },
+      },
+    );
   }
   async searchRead({
     domain,
@@ -201,24 +264,30 @@ class Recordset {
   }
   async create(input: unknown) {
     const table = this.check("create");
-    const key = await this.manager().insert(
-      table,
-      this.values(this.prepare ? this.prepare(object(input)) : input, true),
-    );
+    const key = await this.manager().insert(table, {
+      ...this.values(this.prepare ? this.prepare(object(input)) : input, true),
+      ...(await this.scope("create")),
+    });
     return { id: Number(key) };
   }
   async write(key: number, input: unknown) {
     const table = this.check("write"),
       data = this.values(input);
     if (!Object.keys(data).length) fail("Empty update");
-    if (!(await this.manager().nativeUpdate(table, { id: id(key) }, data)))
+    if (
+      !(await this.manager().nativeUpdate(
+        table,
+        { $and: [{ id: id(key) }, await this.scope("write")] },
+        data,
+      ))
+    )
       fail("Record missing", 404);
     return { id: key };
   }
   async unlink(key: number) {
     if (
       !(await this.manager().nativeDelete(this.check("delete"), {
-        id: id(key),
+        $and: [{ id: id(key) }, await this.scope("delete")],
       }))
     )
       fail("Record missing", 404);

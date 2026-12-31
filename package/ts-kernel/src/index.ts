@@ -39,6 +39,7 @@ export type Model = {
   access: Operation[];
   table?: string;
   migration?: string;
+  scoped?: boolean;
 };
 type View = {
   id: string;
@@ -51,7 +52,7 @@ export type Addon = {
   systemActor?: (
     em: EntityManager,
   ) => Promise<import("../../ts-orm/src/index.js").Actor>;
-  migrate?: (em: EntityManager) => Promise<void>;
+  migrate?: (em: EntityManager, reg: Registry) => Promise<void>;
   security?: (
     app: FastifyInstance,
     orm: MikroORM,
@@ -139,6 +140,22 @@ export function registry(addons: Addon[], roots: string[]) {
       if (actions.has(key) || !models.has(action.model))
         fail("Invalid action: " + key);
       actions.set(key, action);
+    }
+  }
+  if (active.some((a) => a.security)) {
+    for (const m of models.values()) {
+      m.scoped ??=
+        !m.name.startsWith("ir.") &&
+        ![
+          "res.user",
+          "res.group",
+          "res.company",
+          "res.currency",
+          "res.country",
+          "res.language",
+        ].includes(m.name);
+      if (m.scoped && ("xv_owner" in m.fields || "xv_company" in m.fields))
+        fail("Reserved scope fields");
     }
   }
   for (const model of models.values())

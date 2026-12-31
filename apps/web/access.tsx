@@ -1,6 +1,10 @@
 import { useState } from "react";
+type Company = { id: number; name: string; workspace: string };
 type Data = {
+  workspaces: { id: number; name: string }[];
+  scoped: string[];
   users: {
+    companies: number[];
     email: string;
     name: string;
     groups: string[];
@@ -9,13 +13,22 @@ type Data = {
   groups: { code: string; permissions: string[] }[];
   operations: [string, string][];
 };
-export function Access() {
+export function Access({
+  company,
+  companies,
+}: {
+  company: number;
+  companies: Company[];
+}) {
+  const [permission, pick] = useState<string[]>([]);
   const [state, set] = useState<Data>();
   const [message, notify] = useState("");
   const [cmd, choose] = useState("create");
   const [busy, setBusy] = useState(false);
   async function load() {
-    const r = await fetch("/api/v1/auth/admin");
+    const r = await fetch("/api/v1/auth/admin", {
+      headers: { "X-XV-Company": String(company) },
+    });
     if (!r.ok) throw Error();
     set(await r.json());
   }
@@ -47,17 +60,26 @@ export function Access() {
               const args = [cmd, ...data.values()];
               let password;
               if (cmd === "create") password = args.pop();
-              if (cmd === "grant" || cmd === "revoke")
-                args.push(...JSON.parse(String(args.pop())));
+              if (cmd === "grant" || cmd === "revoke") {
+                args.splice(2, 1, ...JSON.parse(String(args[2])));
+              }
               setBusy(true);
               try {
                 const r = await fetch("/api/v1/auth/admin", {
                   method: "POST",
-                  headers: { "Content-Type": "application/json" },
+                  headers: {
+                    "Content-Type": "application/json",
+                    "X-XV-Company": String(company),
+                  },
                   body: JSON.stringify({ args, password }),
                 });
                 if (!r.ok) throw Error();
+                if (cmd === "company") {
+                  location.reload();
+                  return;
+                }
                 form.reset();
+                pick([]);
                 await load();
                 notify("Perubahan tersimpan.");
               } catch {
@@ -72,10 +94,15 @@ export function Access() {
               value={cmd}
               onChange={(e) => {
                 choose(e.target.value);
+                pick([]);
                 notify("");
               }}
             >
               {Object.entries({
+                workspace: "Buat workspace",
+                company: "Buat perusahaan",
+                allow: "Beri akses perusahaan",
+                deny: "Cabut akses perusahaan",
                 create: "Buat pengguna",
                 group: "Buat grup",
                 add: "Masukkan ke grup",
@@ -90,6 +117,26 @@ export function Access() {
                 </option>
               ))}
             </select>
+            {["workspace", "company"].includes(cmd) && (
+              <input
+                key={cmd}
+                name="label"
+                required
+                maxLength={120}
+                placeholder={
+                  cmd === "workspace" ? "Nama workspace" : "Nama perusahaan"
+                }
+              />
+            )}
+            {cmd === "company" && (
+              <select name="workspace" aria-label="Workspace" required>
+                {state.workspaces.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.name}
+                  </option>
+                ))}
+              </select>
+            )}
             {cmd === "create" && (
               <>
                 <input type="email" name="email" placeholder="Email" required />
@@ -112,10 +159,21 @@ export function Access() {
                 required
               />
             )}
-            {["add", "remove", "promote", "demote"].includes(cmd) && (
+            {["add", "remove", "promote", "demote", "allow", "deny"].includes(
+              cmd,
+            ) && (
               <select name="email" aria-label="Pengguna" required>
                 {state.users.map((u) => (
                   <option key={u.email}>{u.email}</option>
+                ))}
+              </select>
+            )}
+            {["allow", "deny"].includes(cmd) && (
+              <select aria-label="Perusahaan" name="company" required>
+                {companies.map((c) => (
+                  <option value={c.id} key={c.id}>
+                    {c.workspace} / {c.name}
+                  </option>
                 ))}
               </select>
             )}
@@ -127,7 +185,16 @@ export function Access() {
               </select>
             )}
             {["grant", "revoke"].includes(cmd) && (
-              <select name="permission" aria-label="Izin" required>
+              <select
+                name="permission"
+                aria-label="Izin"
+                required
+                defaultValue=""
+                onChange={(e) => pick(JSON.parse(e.target.value))}
+              >
+                <option disabled value="">
+                  Pilih izin
+                </option>
                 {state.operations.map((pair) => (
                   <option key={pair.join(":")} value={JSON.stringify(pair)}>
                     {pair.join(" · ")}
@@ -135,14 +202,34 @@ export function Access() {
                 ))}
               </select>
             )}
+            {cmd === "grant" &&
+              state.scoped.includes(permission[0]) &&
+              ["read", "write", "delete"].includes(permission[1]) && (
+                <select name="rule" aria-label="Aturan record">
+                  <option value="own">Milik sendiri</option>
+                  <option value="all">Seluruh perusahaan aktif</option>
+                </select>
+              )}
             <button disabled={busy}>Simpan</button>
           </form>
-          <h3>Pengguna</h3>
+          <p>
+            Keanggotaan grup berlaku di perusahaan aktif. Izin grup berlaku di
+            semua perusahaan yang memakai grup itu.
+          </p>
+          <h3>Pengguna dan perusahaan</h3>
           {state.users.map((u) => (
             <div className="row" key={u.email}>
               <span>
                 {u.name}
                 <small>{u.email}</small>
+                <small>
+                  {u.superuser
+                    ? "Semua perusahaan"
+                    : companies
+                        .filter((c) => u.companies.includes(c.id))
+                        .map((c) => c.workspace + " / " + c.name)
+                        .join(", ") || "Belum ada perusahaan"}
+                </small>
               </span>
               {u.superuser ? "Superuser" : u.groups.join(", ") || "Tanpa grup"}
             </div>

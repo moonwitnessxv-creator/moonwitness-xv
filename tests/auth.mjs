@@ -68,6 +68,83 @@ await send(
 );
 await operate(["grant", "editors", "mizan.analysis", "action:score"]);
 await send(models + "mizan.analysis/actions/score", { positive: 1 }, writer);
+// SCOPE
+const session = async (token) =>
+  (await (await send(auth + "session", undefined, token)).json()).user;
+const original = (await session(root)).company;
+await operate(["workspace", "Cabang"]);
+const ws = (
+  await (await send(auth + "admin", undefined, root)).json()
+).workspaces.at(-1);
+await operate(["company", "Cabang A", String(ws.id)]);
+await operate(["company", "Cabang B", String(ws.id)]);
+const [other, sibling] = (await session(root)).companies.slice(-2);
+assert.notEqual(
+  other.workspace_id,
+  (await session(root)).companies[0].workspace_id,
+);
+const change = (token, company, status = 200) =>
+  send(auth + "company", { company }, token, status);
+await change(writer, other.id, 403);
+const partners = models + "res.partner/";
+const list = async (token, domain = []) =>
+  (await send(partners + "search", { domain }, token)).json();
+const create = async (token, name) =>
+  (await send(partners + "create", { name }, token)).json();
+const edit = async (token, key, method, status) => {
+  const r = await fetch(base + partners + key, {
+    method,
+    headers: { cookie: token, "Content-Type": "application/json" },
+    body: '{"name":"Edited"}',
+  });
+  assert.equal(r.status, status, method);
+};
+for (const op of ["read", "write", "delete"])
+  await operate(["grant", "editors", "res.partner", op, "own"]);
+await operate(["grant", "editors", "res.partner", "create"]);
+const own = await create(writer, "Mine"),
+  another = await create(root, "Other");
+assert.deepEqual(
+  (await list(writer)).map((r) => r.id),
+  [own.id],
+);
+await send(partners + "read", { id: another.id }, writer, 404);
+await edit(writer, another.id, "PATCH", 404);
+await edit(writer, another.id, "DELETE", 404);
+await edit(writer, own.id, "PATCH", 200);
+await send(
+  partners + "create",
+  { name: "Spoof", xv_company: other.id },
+  writer,
+  400,
+);
+await operate(["grant", "editors", "res.partner", "read", "all"]);
+assert.equal((await list(writer)).length, 2);
+await operate(["allow", member.email, String(other.id)]);
+await change(root, other.id);
+await change(writer, other.id);
+await send(partners + "search", {}, writer, 403);
+await operate(["add", member.email, "editors"]);
+assert.deepEqual(await list(writer), []);
+await send(partners + "read", { id: own.id }, writer, 404);
+await edit(writer, own.id, "PATCH", 404);
+await edit(writer, own.id, "DELETE", 404);
+assert.deepEqual(await list(root), []);
+assert.deepEqual(
+  await (await send(models + "mizan.analysis/search", {}, root)).json(),
+  [],
+);
+const branch = await create(writer, "Branch");
+await change(root, sibling.id);
+assert.deepEqual(await list(root), []);
+await change(writer, sibling.id, 403);
+await operate(["deny", member.email, String(other.id)]);
+await send(partners + "search", {}, writer, 403);
+await change(writer, original);
+await change(root, original);
+assert.deepEqual(await list(writer, [["id", "=", branch.id]]), []);
+await edit(writer, own.id, "DELETE", 200);
+console.log("Workspace, company selection, group scope and owner rules OK");
 await operate(["remove", member.email, "editors"]);
 await send("/v1/analyses", sample, writer, 403);
 await send(auth + "admin", { args: ["demote", admin.email] }, root, 409);

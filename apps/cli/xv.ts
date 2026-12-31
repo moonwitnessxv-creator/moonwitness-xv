@@ -41,7 +41,7 @@ async function database(target = reg, mode = "migrate") {
     }
     await orm.em.transactional(async (em) => {
       if (mode === "migrate")
-        for (const addon of target.active) await addon.migrate?.(em);
+        for (const addon of target.active) await addon.migrate?.(em, target);
       for (const [table, items] of Object.entries({
         xv_ir_model: [...target.models.values()],
         xv_ir_model_field: [...target.models.values()].flatMap((m) =>
@@ -129,7 +129,9 @@ else if (command === "addon" && sub === "list") {
     fail("Unknown addon");
   if (
     sub === "disable" &&
-    (arg === "base" || reg.active.some((a) => a.depends.includes(arg)))
+    (arg === "base" ||
+      arg === "auth" ||
+      reg.active.some((a) => a.depends.includes(arg)))
   )
     fail("Required addon");
   const next =

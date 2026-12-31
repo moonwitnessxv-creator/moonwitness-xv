@@ -87,6 +87,18 @@ pnpm xv auth revoke reviewer mizan.analysis create
 pnpm xv auth remove nama@example.org reviewer
 ```
 
-API model dan penyimpanan analisis memerlukan sesi saat Auth aktif. Token XV_ADMIN_TOKEN hanya berlaku pada mode lama tanpa Auth. Skor tanpa penyimpanan, metadata dan health tetap publik. Izin berlaku untuk seluruh model, termasuk semua baris riwayat. Gunakan di lingkungan tepercaya sampai isolasi workspace dan aturan per record tersedia.
+API model dan penyimpanan analisis memerlukan sesi saat Auth aktif. Token XV_ADMIN_TOKEN hanya berlaku pada mode lama tanpa Auth. Skor tanpa penyimpanan, metadata dan health tetap publik. Gunakan HTTPS untuk akses di luar lingkungan lokal.
+
+### Workspace, perusahaan dan aturan record
+
+Di **Kelola pengguna dan hak akses**, buat workspace lalu perusahaan di dalamnya. Pilih perusahaan aktif di samping nama akun. Pengguna baru mendapat akses ke perusahaan aktif tanpa izin model. Untuk perusahaan lain, beri akses perusahaan, pindah ke perusahaan tersebut, lalu masukkan pengguna ke grup. Mencabut akses ke perusahaan sekaligus menghapus keanggotaan grup di sana.
+
+- Satu sesi memilih satu perusahaan aktif. Semua data bisnis, termasuk analisis dan partner, mengikuti perusahaan itu. Superuser juga harus berpindah perusahaan untuk melihat data bisnis lainnya.
+- Definisi grup dan izinnya berlaku di seluruh instalasi. Keanggotaan pengguna di setiap grup terpisah per perusahaan. Pemberian izin pada grup yang dipakai beberapa perusahaan memengaruhi semua anggotanya.
+- Saat memberi izin read, write atau delete pada data bisnis, pilih **Milik sendiri** atau **Seluruh perusahaan aktif**. Jika beberapa grup memberikan izin yang sama, izin terluas berlaku dalam perusahaan aktif.
+- Panel pengelolaan akun bersifat global dan hanya tersedia bagi superuser. Bahasa, negara, mata uang dan metadata adalah referensi bersama. Data lama tanpa perusahaan dipetakan ke Perusahaan utama dengan System Bot sebagai pemilik.
+- API memakai POST /api/v1/auth/company dengan objek JSON berisi company (ID numerik). GET /api/v1/auth/session menyertakan daftar companies yang diizinkan. Kirim header X-XV-Company dengan ID yang ditampilkan untuk menolak operasi dari tab lama sesudah pergantian perusahaan.
+
+Perintah CLI add dan remove menerima ID perusahaan opsional setelah kode grup. Jika tidak diberikan, CLI memakai perusahaan awal. Tambahkan own di akhir perintah grant untuk membatasi izin ke record milik sendiri.
 
 Lihat [arsitektur dan kontrak](docs/architecture.md). Implementasi Go tetap tersedia untuk pembanding dengan Go 1.24.6+ melalui `go test ./...` dan `echo '{"positive":4,"negative":7,"neutral":4}' | go run ./apps/cli`.

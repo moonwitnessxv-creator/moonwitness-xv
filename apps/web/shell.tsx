@@ -5,14 +5,19 @@ import { start } from "./main.js";
 type Menu = { view: string; title: string };
 type View = { title: string; model: string; fields: string[] };
 type User = {
+  company?: number;
+  companies: { id: number; name: string; workspace: string }[];
   name: string;
   superuser: boolean;
   groups: string[];
   permissions: string[];
 };
-let authenticated = false;
+let authenticated = false,
+  company: number | undefined;
 async function request(path: string, init?: RequestInit) {
-  const r = await fetch("/api/v1/" + path, init);
+  const headers = new Headers(init?.headers);
+  if (company) headers.set("X-XV-Company", String(company));
+  const r = await fetch("/api/v1/" + path, { ...init, headers });
   if (!r.ok)
     throw Error(
       r.status === 401
@@ -202,6 +207,31 @@ function Account({ user }: { user: User }) {
               : user.groups.join(" · ") || "Tanpa grup"}
           </small>
         </div>
+        <select
+          aria-label="Workspace dan perusahaan"
+          value={user.company ?? ""}
+          onChange={async (e) => {
+            try {
+              await post("company", { company: Number(e.target.value) });
+              location.reload();
+            } catch {
+              notify("Akses berubah. Muat ulang halaman.");
+            }
+          }}
+        >
+          {!user.company && (
+            <option value="" disabled>
+              {user.companies.length
+                ? "Pilih perusahaan"
+                : "Belum ada akses perusahaan"}
+            </option>
+          )}
+          {user.companies.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.workspace} / {c.name}
+            </option>
+          ))}
+        </select>
         <button
           onClick={async () => {
             try {
@@ -229,6 +259,7 @@ async function boot() {
     return;
   }
   authenticated = !!user;
+  company = user?.company;
   const allowed = (model: string, op: string) =>
     !user || user.superuser || user.permissions.includes(model + ":" + op);
   if (health.addons.includes("mizan")) {
@@ -237,7 +268,7 @@ async function boot() {
       "create",
     );
     document.getElementById("editor")!.hidden = false;
-    start().catch(
+    start(company).catch(
       (error) =>
         (document.getElementById("notice")!.textContent = String(error)),
     );
@@ -250,7 +281,9 @@ async function boot() {
   root.render(
     <>
       {user && <Account user={user} />}
-      {user?.superuser && <Access />}
+      {user?.superuser && (
+        <Access company={user.company!} companies={user.companies} />
+      )}
       {health.persistence && visible.some(Boolean) && (
         <Workspace
           menus={menus.filter((_, i) => visible[i])}

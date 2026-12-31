@@ -14,6 +14,15 @@ export async function server(reg: Registry, url?: string, token?: string) {
   });
   const orm = url ? await connect(reg, url) : undefined;
   const provider = reg.active.find((a) => a.security);
+  if (orm && !provider) {
+    const [row] = await orm.em.execute(
+      "select to_regclass('xv_company_scope') is not null as protected",
+    );
+    if (row.protected) {
+      await orm.close();
+      fail("This database requires the auth addon");
+    }
+  }
   const env =
     orm && new Environment(reg, orm.em, await provider?.systemActor?.(orm.em));
   app.addHook("onClose", async () => {

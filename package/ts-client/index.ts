@@ -32,11 +32,14 @@ export function counts(a: Analysis): Counts {
   for (const atom of a.atoms) c[keys[atom.charge]]++;
   return c;
 }
-export function client(base = "") {
+export function client(base = "", company?: number) {
   async function post<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(base + "/v1/" + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(company ? { "X-XV-Company": String(company) } : {}),
+      },
       body: JSON.stringify(body),
     });
     if (!res.ok) throw new Error(await res.text());

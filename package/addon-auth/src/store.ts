@@ -1,8 +1,9 @@
+import { context, migrateScopes, organization } from "./workspace.js";
 import type { EntityManager } from "@mikro-orm/postgresql";
 import { randomBytes, scrypt, timingSafeEqual, createHash } from "node:crypto";
 import { fail, type Registry } from "../../ts-kernel/src/index.js";
 
-export async function migrate(em: EntityManager) {
+export async function migrate(em: EntityManager, reg: Registry) {
   await em.execute(`
  CREATE TABLE IF NOT EXISTS xv_auth_install (
  singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
@@ -12,7 +13,7 @@ export async function migrate(em: EntityManager) {
  user_id integer PRIMARY KEY REFERENCES xv_res_user ON DELETE RESTRICT);
  CREATE TABLE IF NOT EXISTS xv_auth_audit (
  id bigserial PRIMARY KEY, actor_id integer NOT NULL REFERENCES xv_res_user,
- event text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+ event text NOT NULL, company_id integer, created_at timestamptz NOT NULL DEFAULT now());
  CREATE TABLE IF NOT EXISTS xv_auth_password (
  user_id integer PRIMARY KEY REFERENCES xv_res_user ON DELETE CASCADE,
  salt text NOT NULL, digest text NOT NULL);
@@ -37,6 +38,7 @@ export async function migrate(em: EntityManager) {
     await em.execute("insert into xv_auth_install(bot_id) values(?)", [bot.id]);
     await audit(em, "auth.install");
   }
+  await migrateScopes(em, reg);
 }
 
 const derive = (password: string, salt: string) =>
@@ -88,16 +90,33 @@ export async function login(
 }
 export async function identify(em: EntityManager, token?: string) {
   if (!token) return;
-  const [user] = await em.execute(
-    `select u.id,u.name,u.email, exists(select 1 from xv_auth_superuser where user_id=u.id) as superuser,
- coalesce(array_agg(distinct m.code) filter(where m.code is not null),'{}') as groups,
- coalesce(array_agg(distinct g.model||':'||g.operation) filter(where g.model is not null),'{}') as permissions
+  const [user] = await em.execute<
+    {
+      id: number;
+      name: string;
+      email: string;
+      superuser: boolean;
+      company_id: number | null;
+    }[]
+  >(
+    `select u.id,u.name,u.email,s.company_id, exists(select 1 from xv_auth_superuser where user_id=u.id) as superuser
  from xv_auth_session s join xv_res_user u on s.user_id=u.id
- left join xv_auth_member m on m.user_id=u.id left join xv_auth_grant g on g.code=m.code
- where s.digest=? and s.expires>now() and u.active group by u.id`,
+ where s.digest=? and s.expires>now() and u.active`,
     [digest(token)],
   );
-  return user as import("../../ts-orm/src/index.js").Actor | undefined;
+  if (!user) return;
+  const { company_id, ...actor } = user;
+  const scoped = await context(
+    em,
+    { ...actor, groups: [], permissions: [] },
+    company_id,
+  );
+  if (!company_id && scoped.company)
+    await em.execute(
+      "update xv_auth_session set company_id=? where digest=? and company_id is null",
+      [scoped.company, digest(token)],
+    );
+  return scoped;
 }
 
 export async function manage(
@@ -105,8 +124,11 @@ export async function manage(
   reg: Registry,
   args: string[],
   password?: string,
+  company?: number,
 ) {
   const [cmd, key, value, op] = args;
+  if (["workspace", "company", "allow", "deny"].includes(cmd))
+    return organization(em, args);
   if (cmd === "setup") {
     const code = randomBytes(24).toString("hex");
     const result = await em.execute(
@@ -151,6 +173,11 @@ export async function manage(
       [address],
     );
     if (!user) fail("Unknown user");
+    if (cmd === "create")
+      await em.execute(
+        "insert into xv_company_access select ?,coalesce(?::integer,initial_company) from xv_auth_install",
+        [user.id, company ?? null],
+      );
     await em.execute(
       "insert into xv_auth_password values(?,?,?) on conflict(user_id) do update set salt=excluded.salt,digest=excluded.digest",
       [user.id, salt, hash],
@@ -165,9 +192,9 @@ export async function manage(
     if (!u || !value) fail("Unknown user or group");
     await em.execute(
       cmd === "add"
-        ? "insert into xv_auth_member values(?,?) on conflict do nothing"
-        : "delete from xv_auth_member where user_id=? and code=?",
-      [u.id, value],
+        ? "insert into xv_auth_member(user_id,code,company_id) select ?,?,coalesce(?::integer,initial_company) from xv_auth_install on conflict do nothing"
+        : "delete from xv_auth_member where user_id=? and code=? and company_id=coalesce(?::integer,(select initial_company from xv_auth_install))",
+      [u.id, value, company ?? (op ? Number(op) : null)],
     );
     return;
   }
@@ -182,10 +209,20 @@ export async function manage(
   }
   if (cmd === "grant" || cmd === "revoke") {
     const model = reg.models.get(value);
+    const own = args[4] === "own";
+    if (own && (!model?.scoped || !["read", "write", "delete"].includes(op)))
+      fail("Owner rule not supported");
     if (
       !op ||
       (cmd === "grant" &&
-        ["res.user", "res.group"].includes(value) &&
+        [
+          "res.user",
+          "res.group",
+          "res.company",
+          "res.language",
+          "res.country",
+          "res.currency",
+        ].includes(value) &&
         op !== "read") ||
       (cmd === "grant" &&
         (!model ||
@@ -199,18 +236,23 @@ export async function manage(
       fail("Unknown or prohibited operation");
     await em.execute(
       cmd === "grant"
-        ? "insert into xv_auth_grant values(?,?,?) on conflict do nothing"
+        ? "insert into xv_auth_grant values(?,?,?,?) on conflict(code,model,operation) do update set own_only=excluded.own_only"
         : "delete from xv_auth_grant where code=? and model=? and operation=?",
-      [key, value, op],
+      cmd === "grant" ? [key, value, op, own] : [key, value, op],
     );
     return;
   }
   fail("auth create/password/group/add/remove/grant/revoke");
 }
-export async function audit(em: EntityManager, event: string, actor?: number) {
+export async function audit(
+  em: EntityManager,
+  event: string,
+  actor?: number,
+  company?: number,
+) {
   await em.execute(
-    "insert into xv_auth_audit(actor_id,event) select coalesce(?::integer,bot_id),? from xv_auth_install",
-    [actor ?? null, event],
+    "insert into xv_auth_audit(actor_id,event,company_id) select coalesce(?::integer,bot_id),?,? from xv_auth_install",
+    [actor ?? null, event, company ?? null],
   );
 }
 export async function onboard(

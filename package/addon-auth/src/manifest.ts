@@ -1,5 +1,5 @@
 import { defineAddon, fail } from "../../ts-kernel/src/index.js";
-import { object } from "../../ts-orm/src/index.js";
+import { object, id } from "../../ts-orm/src/index.js";
 import cookie from "@fastify/cookie";
 import rateLimit from "@fastify/rate-limit";
 import {
@@ -57,13 +57,29 @@ export default defineAddon({
       if (req.url.startsWith("/api/") || req.url.startsWith("/v1/"))
         reply.header("Cache-Control", "no-store");
       const user = await identify(em, req.cookies[key]);
-      if (user) req.xv = env.as(user);
+      if (user) {
+        const expected = req.headers["x-xv-company"];
+        if (expected !== undefined && String(user.company) !== expected)
+          fail("Company changed. Reload.", 409);
+        req.xv = env.as(user);
+      }
     });
     app.get("/api/v1/auth/session", async (req) => {
       const [state] = await em.execute(
         "select initialized from xv_auth_install",
       );
       return { onboarding: !state.initialized, user: req.xv?.user ?? null };
+    });
+    app.post("/api/v1/auth/company", async (req) => {
+      const actor = req.xv?.user ?? fail("Login required", 401);
+      const company = id(object(req.body).company);
+      if (!actor.companies?.some((c) => c.id === company))
+        fail("Company denied", 403);
+      await em.execute(
+        "update xv_auth_session set company_id=? where digest=?",
+        [company, digest(req.cookies[key]!)],
+      );
+      return { ok: true };
     });
     app.post("/api/v1/auth/onboard", limited, async (req) => {
       await em.transactional((tx) =>
@@ -98,20 +114,35 @@ export default defineAddon({
     const requireAdmin = async (req: import("fastify").FastifyRequest) => {
       if (!req.xv?.user?.superuser) fail("Superuser required", 403);
     };
-    app.get("/api/v1/auth/admin", { onRequest: requireAdmin }, async () => ({
-      users:
-        await em.execute(`select u.email,u.name,exists(select 1 from xv_auth_superuser s where s.user_id=u.id) as superuser,
+    app.get("/api/v1/auth/admin", { onRequest: requireAdmin }, async (req) => ({
+      workspaces: await em.execute(
+        "select id,name from xv_workspace order by id",
+      ),
+      scoped: [...env.registry.models.values()]
+        .filter((m) => m.scoped)
+        .map((m) => m.name),
+      users: await em.execute(
+        `select u.email,u.name,array(select company_id from xv_company_access where user_id=u.id) as companies,exists(select 1 from xv_auth_superuser s where s.user_id=u.id) as superuser,
  coalesce(array_agg(m.code) filter(where m.code is not null),'{}') as groups
- from xv_res_user u join xv_auth_password p on p.user_id=u.id left join xv_auth_member m on u.id=m.user_id group by u.id order by u.name`),
+ from xv_res_user u join xv_auth_password p on p.user_id=u.id left join xv_auth_member m on u.id=m.user_id and m.company_id=? group by u.id order by u.name`,
+        [req.xv!.user!.company],
+      ),
       groups: await em.execute(
-        `select g.code,coalesce(array_agg(a.model||':'||a.operation) filter(where a.model is not null),'{}') as permissions from xv_auth_group g left join xv_auth_grant a on a.code=g.code group by g.code order by g.code`,
+        `select g.code,coalesce(array_agg(a.model||':'||a.operation||case when a.own_only then ' (milik sendiri)' else '' end) filter(where a.model is not null),'{}') as permissions from xv_auth_group g left join xv_auth_grant a on a.code=g.code group by g.code order by g.code`,
       ),
       operations: [
         ...[...env.registry.models.values()].flatMap((m) =>
           m.access
             .filter(
               (op) =>
-                !["res.user", "res.group"].includes(m.name) || op === "read",
+                ![
+                  "res.user",
+                  "res.group",
+                  "res.company",
+                  "res.language",
+                  "res.country",
+                  "res.currency",
+                ].includes(m.name) || op === "read",
             )
             .map((op) => [m.name, op]),
         ),
@@ -134,6 +165,10 @@ export default defineAddon({
           "revoke",
           "promote",
           "demote",
+          "company",
+          "workspace",
+          "allow",
+          "deny",
         ].includes(args[0]) ||
         args.some((v) => typeof v !== "string" || v.length > 255) ||
         (password !== undefined && typeof password !== "string")
@@ -146,7 +181,7 @@ export default defineAddon({
       )
         fail("Cannot demote yourself", 409);
       await em.transactional(async (tx) => {
-        await manage(tx, env.registry, args, password);
+        await manage(tx, env.registry, args, password, req.xv!.user!.company);
         await audit(tx, "auth." + args[0], req.xv!.user!.id);
       });
       return { ok: true };
@@ -161,6 +196,7 @@ export default defineAddon({
           em,
           req.method + " " + req.routeOptions.url,
           req.xv.user!.id,
+          req.xv.user!.company,
         );
     });
   },
