@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type ComponentProps } from "react";
-import { kickflip, mark, type IconName } from "@moonwitness/assets";
+import { fourLah, mark, type IconName } from "@moonwitness/assets";
 import { themes, setTheme, type Theme } from "@moonwitness/design";
 import {
   Icon,
@@ -217,8 +217,8 @@ export function AuthPanel({
   return (
     <div className="x-auth">
       <img
-        src={kickflip}
-        alt="NoFace melakukan kickflip di atas pizza beroda"
+        src={fourLah}
+        alt="4-Lah — The Bos, berhoodie dengan tato koi dan peoni"
       />
       <section className="login">
         <Stack>

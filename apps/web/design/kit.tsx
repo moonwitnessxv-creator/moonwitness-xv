@@ -6,6 +6,7 @@ import {
   artwork,
   stickers,
   kickflip,
+  fourLah,
   noodles,
   icons,
   type IconName,
@@ -326,8 +327,17 @@ function Library() {
 function Art() {
   return (
     <Section id="art" n="05" title="Artwork & stiker">
+      <Row>
+        <a className="x-link" href="/cast/">
+          Galeri karakter
+        </a>
+        <a className="x-link" href="/noface-37.zip" download>
+          Unduh 37 karakter
+        </a>
+      </Row>
       <div className="art">
         {Object.entries({
+          "4-Lah": fourLah,
           Kickflip: kickflip,
           Noodles: noodles,
           ...stickers,
@@ -338,7 +348,9 @@ function Art() {
             href={url}
             download={
               title +
-              (title === "Kickflip" || title === "Noodles" ? ".png" : ".svg")
+              (title === "4-Lah" || title === "Kickflip" || title === "Noodles"
+                ? ".png"
+                : ".svg")
             }
           >
             <img loading="lazy" src={url} alt={title} />
@@ -374,9 +386,10 @@ function Kit() {
             Unduh paket aset
           </a>
         </div>
-        <img src={kickflip} alt="NoFace meluncur di atas pizza" />
+        <img src={fourLah} alt="4-Lah — The Bos" />
       </div>
       <nav>
+        <a href="/cast/">Karakter</a>
         {Object.entries({
           design: "Design set",
           raw: "Raw",

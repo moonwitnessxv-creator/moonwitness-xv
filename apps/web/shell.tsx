@@ -269,6 +269,7 @@ createRoot(document.getElementById("mast")!).render(
   <div className="top">
     <Brand />
     <Row>
+      <a href="/cast/">NoFace</a>
       <a href="/design/">
         <Icon name="Layers" />
         Design Kit

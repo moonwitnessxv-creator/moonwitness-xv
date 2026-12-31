@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./cast": "./cast/crew.mjs",
     "./*.svg": "./*.svg"
   },
   "dependencies": {

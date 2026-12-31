@@ -54,4 +54,41 @@ for (const [name, dir, font, weight] of [
 ` + new TextDecoder().decode(files["tokens.css"]),
   );
 }
+
+import { mkdirSync } from "node:fs";
+import { crew, intro } from "../package/ts-assets/cast/crew.mjs";
+const gallery = Object.fromEntries(
+  Object.entries(files).filter(([k]) => k.startsWith("fonts/")),
+);
+for (const sheet of new Set(crew.map((c) => c.sheet))) {
+  gallery[sheet + ".png"] = readFileSync(
+    "package/ts-assets/cast/" + sheet + ".png",
+  );
+}
+gallery["registry.json"] = strToU8(JSON.stringify(crew, null, 2));
+for (const name of ["cast.css", "filter.js"])
+  gallery[name] = readFileSync("apps/web/cast/" + name);
+const cards = crew
+  .map(
+    (
+      c,
+    ) => `<article id="no${c.id}" data-group="${c.group}" style="--tone:${c.hex}">
+<div class="art" role="img" aria-label="${c.name}" style="background-image:url(./${c.sheet}.png);background-size:${c.sheet === 5 ? 100 : 300}%;background-position:${c.column * 50}% ${c.row * 50}%"></div>
+<div class="copy"><b>#${String(c.id).padStart(2, "0")}　/　${c.group}　✦　${c.color}</b>
+<h2>${c.name}${c.alias ? " · " + c.alias : ""}</h2><p>${c.story}</p></div></article>`,
+  )
+  .join("");
+gallery["index.html"] = strToU8(
+  readFileSync("apps/web/cast/index.html", "utf8")
+    .replace("<!--intro-->", intro)
+    .replace("<!--cards-->", cards),
+);
+mkdirSync("dist/public/cast/fonts", { recursive: true });
+for (const [file, data] of Object.entries(gallery))
+  writeFileSync("dist/public/cast/" + file, data);
+writeFileSync("dist/public/noface-37.zip", zipSync(gallery, { level: 0 }));
+for (const [file, data] of Object.entries(gallery)) {
+  if (file.endsWith(".png") || file === "registry.json")
+    files["art/cast/" + file] = data;
+}
 writeFileSync("dist/public/moonwitness-kit.zip", zipSync(files, { level: 3 }));

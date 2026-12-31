@@ -201,3 +201,9 @@
     min-height: 38px;
   }
 }
+.poster img {
+  object-fit: contain;
+  object-position: center;
+  background: #fff5df;
+  padding: 10px;
+}

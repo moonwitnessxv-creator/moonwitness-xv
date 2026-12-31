@@ -13,3 +13,4 @@ export const stickers = {
   Burst: new URL("./burst.svg", import.meta.url).href,
 };
 export const noodles = new URL("./noodles.png", import.meta.url).href;
+export const fourLah = new URL("./cast/5.png", import.meta.url).href;

@@ -77,7 +77,8 @@ button:disabled {
   color: var(--surface);
   border-color: var(--tone, var(--accent));
 }
-[data-theme="NoFace"] :is(.x-button[data-tone="accent"], .x-link) {
+:is([data-theme="NoFace"], [data-theme="4-Lah"])
+  :is(.x-button[data-tone="accent"], .x-link) {
   background: var(--acid);
   color: var(--carbon);
   border: 2px solid var(--carbon);
@@ -301,7 +302,9 @@ summary + * {
 .x-auth > img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff5df;
+  padding: 12px;
   min-height: 0;
 }
 .login {

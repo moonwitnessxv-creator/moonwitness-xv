@@ -1,4 +1,4 @@
-export const themes = ["NoFace", "Selene", "Aurora", "Ember"] as const;
+export const themes = ["NoFace", "4-Lah", "Selene", "Aurora", "Ember"] as const;
 export type Theme = (typeof themes)[number];
 export function setTheme(
   theme: Theme,
