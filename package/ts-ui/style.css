@@ -1,0 +1,353 @@
+@import "@moonwitness/design/style.css";
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 550 15px/1.5 var(--font);
+}
+:focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+:where(h1, h2, h3, p) {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  accent-color: var(--accent);
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+:where(button, .x-button, .x-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  padding: 10px 15px;
+  min-height: 42px;
+  text-decoration: none;
+  border-radius: var(--radius);
+}
+:where(button, .x-link):not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow);
+}
+:where(button, .x-link):active {
+  transform: translateY(1px);
+}
+[data-tone="accent"] {
+  --tone: var(--accent);
+}
+[data-tone="positive"] {
+  --tone: var(--positive);
+}
+[data-tone="danger"] {
+  --tone: var(--danger);
+}
+[data-tone="warning"] {
+  --tone: var(--warning);
+}
+[data-tone="neutral"] {
+  --tone: var(--muted);
+}
+.x-button:not([data-tone="neutral"]),
+.x-link {
+  background: var(--tone, var(--accent));
+  color: var(--surface);
+  border-color: var(--tone, var(--accent));
+}
+[data-theme="NoFace"] :is(.x-button[data-tone="accent"], .x-link) {
+  background: var(--acid);
+  color: var(--carbon);
+  border: 2px solid var(--carbon);
+  box-shadow: 3px 3px var(--carbon);
+}
+:where(
+  select,
+  textarea,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  .x-input
+) {
+  padding: 11px 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  max-width: 100%;
+  min-width: 0;
+}
+input::placeholder,
+textarea::placeholder,
+small {
+  color: var(--muted);
+}
+.x-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.x-stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.x-row,
+.x-brand,
+.x-alert,
+.x-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.x-row {
+  flex-wrap: wrap;
+}
+.x-brand {
+  font: 400 25px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.x-brand b {
+  font: inherit;
+  transform: rotate(-7deg);
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 4px;
+}
+.x-inline {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0 12px;
+}
+.x-inline :is(input, button) {
+  background: none;
+  border: 0;
+  padding-inline: 0;
+  box-shadow: none;
+  outline: none;
+}
+.x-inline input {
+  flex: 1;
+  width: 100%;
+}
+.x-inline:focus-within {
+  outline: var(--focus);
+}
+.x-inline button:focus-visible {
+  outline: var(--focus);
+}
+.x-switch {
+  appearance: none;
+  cursor: pointer;
+  width: 42px;
+  height: 24px;
+  border-radius: 20px;
+  background: var(--muted);
+  padding: 3px;
+  vertical-align: middle;
+}
+.x-switch:before {
+  content: "";
+  display: block;
+  border-radius: 50%;
+  background: var(--surface);
+  width: 18px;
+  height: 18px;
+}
+.x-switch:checked {
+  background: var(--accent);
+}
+.x-switch:checked:before {
+  transform: translateX(18px);
+}
+.x-alert,
+.x-badge,
+.x-avatar {
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--accent)) 10%,
+    var(--surface)
+  );
+  color: var(--tone, var(--accent));
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  font-weight: 800;
+}
+.x-badge {
+  display: inline-block;
+  font: 700 12px/1.4 var(--mono);
+  padding: 4px 9px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+.x-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  padding: 0;
+}
+.x-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.x-surface,
+.x-dialog,
+.x-empty {
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.x-dialog {
+  width: min(90vw, 440px);
+}
+.x-dialog .x-row {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.x-dialog::backdrop {
+  background: #10072299;
+}
+.x-empty {
+  text-align: center;
+  border-style: dashed;
+  box-shadow: none;
+}
+.x-stat {
+  font-size: 34px;
+  font-weight: 800;
+}
+.x-divider {
+  border: 0;
+  border-top: 1px solid var(--line);
+  width: 100%;
+}
+.x-skeleton {
+  min-height: 18px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+.x-scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+td,
+th {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  max-width: 460px;
+  overflow-wrap: anywhere;
+}
+summary {
+  font-weight: 800;
+}
+summary + * {
+  margin-top: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .x-spin {
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+.x-auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1050px;
+  margin: clamp(25px, 6vh, 88px) auto;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.x-auth > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  min-height: 0;
+}
+.login {
+  padding: clamp(22px, 4vw, 62px);
+  align-self: center;
+}
+.login h1 {
+  font: 400 clamp(36px, 4.1vw, 63px)/1.08 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+.login p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.login form {
+  display: grid;
+  gap: 15px;
+}
+.login .x-button {
+  margin-top: 5px;
+  min-height: 49px;
+}
+.login output:empty {
+  display: none;
+}
+@media (max-width: 750px) {
+  .x-auth {
+    display: block;
+    margin: 20px auto;
+  }
+  .x-auth > img {
+    height: 210px;
+    object-position: center 18%;
+  }
+  .x-brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+}
+.x-button {
+  font-weight: 800;
+}
+.x-input {
+  font-weight: 550;
+}
+.x-inline .x-input {
+  padding-block: 11px;
+}

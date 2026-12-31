@@ -48,6 +48,9 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.4)
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       prettier:
         specifier: ^3
         version: 3.10.3
@@ -69,11 +72,50 @@ importers:
 
   apps/web:
     dependencies:
+      '@moonwitness/assets':
+        specifier: workspace:*
+        version: link:../../package/ts-assets
       '@moonwitness/client':
         specifier: workspace:*
         version: link:../../package/ts-client
+      '@moonwitness/design':
+        specifier: workspace:*
+        version: link:../../package/ts-design
+      '@moonwitness/ui':
+        specifier: workspace:*
+        version: link:../../package/ts-ui
+
+  package/ts-assets:
+    dependencies:
+      lucide-react:
+        specifier: ^0.577.0
+        version: 0.577.0(react@19.3.1)
+      react:
+        specifier: ^19
+        version: 19.3.1
 
   package/ts-client: {}
+
+  package/ts-design:
+    dependencies:
+      '@fontsource-variable/manrope':
+        specifier: ^5.2.0
+        version: 5.3.2
+      '@fontsource/anton':
+        specifier: ^6.0.2
+        version: 6.0.2
+
+  package/ts-ui:
+    dependencies:
+      '@moonwitness/assets':
+        specifier: workspace:*
+        version: link:../ts-assets
+      '@moonwitness/design':
+        specifier: workspace:*
+        version: link:../ts-design
+      react:
+        specifier: ^19
+        version: 19.3.1
 
 packages:
 
@@ -271,6 +313,12 @@ packages:
 
   '@fastify/swagger@9.10.0':
     resolution: {integrity: sha512-29BHpYYAApaxRmdi/yFFmVNihO//RpNl2OkJmkAKsThioo/j4E110DwWDCzje75NlHS/n0YsbnJt7boJfJG4dA==}
+
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+
+  '@fontsource/anton@6.0.2':
+    resolution: {integrity: sha512-qCIkpE46xn17LiksvUl7EGnLELVqJ9MZv/naEbLQnxaZ9CdawSM59TyXr2vJMVRuZwA5AOAD8wZ6a7FbHiFOUQ==}
 
   '@isaacs/cliui@9.0.0':
     resolution: {integrity: sha512-AokJm4tuBHillT+FpMtxQ60n8ObyXBatq7jD2/JA9dxbDDokKQm8KMht5ibGzLVU9IJDIKK4TPKgMHEYMn3lMg==}
@@ -737,6 +785,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
     engines: {node: '>=8'}
@@ -884,6 +935,11 @@ packages:
   lru-cache@11.6.8:
     resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
+
+  lucide-react@0.577.0:
+    resolution: {integrity: sha512-4LjoFv2eEPwYDPg/CUdBJQSDfPyzXCRrVW1X7jrx/trgxnxkHFjnVZINbzvzxjN70dxychOfg+FTYwBiS3pQ5A==}
+    peerDependencies:
+      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -1492,6 +1548,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@fontsource-variable/manrope@5.3.2': {}
+
+  '@fontsource/anton@6.0.2': {}
+
   '@isaacs/cliui@9.0.0': {}
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
@@ -1903,6 +1963,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -2046,6 +2108,10 @@ snapshots:
   lodash@4.18.1: {}
 
   lru-cache@11.6.8: {}
+
+  lucide-react@0.577.0(react@19.3.1):
+    dependencies:
+      react: 19.3.1
 
   magic-string@0.30.21:
     dependencies:

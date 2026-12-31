@@ -1,0 +1,13 @@
+{
+  "name": "@moonwitness/design",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./style.css": "./style.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource/anton": "^6.0.2"
+  }
+}

@@ -27,6 +27,7 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "fflate": "^0.8.4",
     "prettier": "^3",
     "tsx": "^4",
     "turbo": "^2",

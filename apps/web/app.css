@@ -1,0 +1,132 @@
+body {
+  max-width: 1220px;
+  margin: auto;
+  padding: 24px clamp(14px, 4vw, 60px);
+}
+body:has(.login) {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 13%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 13px 13px;
+}
+#mast .top,
+.row,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#mast .top {
+  padding-bottom: 17px;
+  border-bottom: 2px solid var(--line);
+}
+#mast a {
+  font-weight: 800;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#editor h1 {
+  font: clamp(56px, 10vw, 116px)/1.2 var(--display);
+  margin: 24px 0;
+}
+#editor nav {
+  height: 7px;
+  background: linear-gradient(to right, var(--orange) 43%, var(--grape) 43%);
+}
+main {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 4vw;
+  margin: 32px auto;
+}
+aside {
+  align-self: start;
+  position: sticky;
+  top: 20px;
+}
+#editor p {
+  margin: 14px 0;
+  color: var(--muted);
+}
+aside section,
+#workspace details section {
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  margin: 14px 0;
+}
+aside strong {
+  display: block;
+  font-size: 32px;
+  color: var(--accent);
+}
+.row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+footer,
+details {
+  margin-top: 18px;
+}
+output {
+  display: block;
+  color: var(--danger);
+  font-weight: 700;
+}
+.access {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.access > * {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 180px;
+}
+@media (max-width: 800px) {
+  main {
+    display: block;
+  }
+  aside {
+    position: static;
+    margin-bottom: 28px;
+  }
+}
+@media (max-width: 620px) {
+  #mast select {
+    display: none;
+  }
+  #mast .x-row {
+    gap: 6px;
+  }
+  #mast .x-row a {
+    font-size: 12px;
+  }
+  #mast .x-row svg {
+    width: 16px;
+  }
+  #mast .x-row button {
+    padding: 6px;
+  }
+  #mast .x-brand img {
+    width: 30px;
+  }
+}
+@media (max-width: 480px) {
+  #mast .x-brand {
+    font-size: 17px;
+  }
+  .login h1 {
+    font-size: clamp(28px, 8.6vw, 36px);
+  }
+}

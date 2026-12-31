@@ -1,3 +1,17 @@
+import "./theme.js";
+import "./app.css";
+import {
+  DataTable,
+  Brand,
+  Icon,
+  AuthPanel,
+  Row,
+  Input,
+  Field,
+  PasswordInput,
+  Button,
+  ThemePicker,
+} from "@moonwitness/ui";
 import { Access } from "./access.js";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
@@ -68,33 +82,19 @@ function List({ view }: { view: View }) {
               autoComplete="off"
             />
           )}{" "}
-          <button>Muat data</button>
+          <Button type="submit">Muat data</Button>
         </p>
       </form>
-      <div style={{ overflowX: "auto" }}>
-        <table>
-          <thead>
-            <tr>
-              {view.fields.map((k) => (
-                <th key={k}>{k}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={String(row.id)}>
-                {view.fields.map((k) => (
-                  <td key={k}>
-                    {typeof row[k] === "object"
-                      ? JSON.stringify(row[k])
-                      : String(row[k] ?? "")}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        headers={view.fields}
+        rows={rows.map((row) =>
+          view.fields.map((k) =>
+            typeof row[k] === "object"
+              ? JSON.stringify(row[k])
+              : String(row[k] ?? ""),
+          ),
+        )}
+      />
       <output>{message}</output>
     </section>
   );
@@ -129,9 +129,10 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <section className="login">
-      <small>{setup ? "PENGATURAN AWAL" : "AKUN PENGGUNA"}</small>
-      <h2>{setup ? "Buat superuser pertama" : "Masuk ke Moonwitness"}</h2>
+    <AuthPanel
+      subtitle={setup ? "PENGATURAN AWAL" : "AKUN PENGGUNA"}
+      title={setup ? "Buat superuser pertama" : "Masuk ke Moonwitness"}
+    >
       {setup && local && (
         <p>Akun ini akan mengelola pengguna, perusahaan, dan hak akses.</p>
       )}
@@ -165,46 +166,48 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
           }
         }}
       >
-        {setup && (
-          <>
-            {!local && (
-              <label>
-                Kode onboarding
-                <input
-                  name="code"
-                  type="password"
-                  autoComplete="off"
-                  required
-                />
-              </label>
-            )}
-            <label>
-              Nama lengkap
-              <input name="name" maxLength={120} required />
-            </label>
-          </>
+        {setup && !local && (
+          <Field label="Kode onboarding">
+            <Input name="code" type="password" autoComplete="off" required />
+          </Field>
         )}
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="username" required />
-        </label>
-        <label>
-          Kata sandi {setup ? "(minimal 12 karakter)" : ""}
-          <input
+        {setup && (
+          <Field label="Nama lengkap">
+            <Input
+              name="name"
+              placeholder="Nama Anda"
+              autoComplete="name"
+              maxLength={120}
+              required
+            />
+          </Field>
+        )}
+        <Field label="Email">
+          <Input
+            name="email"
+            placeholder="nama@contoh.id"
+            type="email"
+            autoComplete="username"
+            required
+          />
+        </Field>
+        <Field label="Kata sandi">
+          <PasswordInput
             name="password"
-            type="password"
+            placeholder="Minimal 12 karakter"
             minLength={12}
             maxLength={256}
             autoComplete={setup ? "new-password" : "current-password"}
             required
           />
-        </label>
-        <button disabled={busy}>
+        </Field>
+        <Button type="submit" disabled={busy}>
           {busy ? "Memproses…" : setup ? "Buat akun dan masuk" : "Masuk"}
-        </button>
+          <Icon name="ArrowRight" />
+        </Button>
         <output role="alert">{error}</output>
       </form>
-    </section>
+    </AuthPanel>
   );
 }
 function Account({ user }: { user: User }) {
@@ -262,6 +265,18 @@ function Account({ user }: { user: User }) {
     </>
   );
 }
+createRoot(document.getElementById("mast")!).render(
+  <div className="top">
+    <Brand />
+    <Row>
+      <a href="/design/">
+        <Icon name="Layers" />
+        Design Kit
+      </a>
+      <ThemePicker />
+    </Row>
+  </div>,
+);
 async function boot() {
   const health = await request("health");
   const root = createRoot(document.getElementById("workspace")!);

@@ -1,0 +1,79 @@
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource-variable/manrope/index.css";
+:root,
+[data-mode="light"] {
+  color-scheme: light;
+  --canvas: #f7f7fb;
+  --surface: #fff;
+  --ink: #211f36;
+  --muted: #65637b;
+  --line: #deddea;
+  --accent: #6643d5;
+  --soft: #eee9ff;
+  --positive: #08775b;
+  --danger: #b32e4f;
+  --warning: #9a530b;
+  --font: "Manrope Variable", system-ui, sans-serif;
+  --mono: ui-monospace, monospace;
+  --radius: 12px;
+  --shadow: 0 8px 28px #23145c0b;
+  --space: 4px;
+  --focus: 3px solid color-mix(in srgb, var(--accent) 42%, transparent);
+}
+[data-theme="Aurora"] {
+  --accent: #08766e;
+  --soft: #d8f6ed;
+}
+[data-theme="Ember"] {
+  --accent: #b33e37;
+  --soft: #ffe8de;
+}
+[data-mode="dark"] {
+  color-scheme: dark;
+  --canvas: #12111f;
+  --surface: #1d1c30;
+  --ink: #f2f0ff;
+  --muted: #b2afcd;
+  --line: #393753;
+  --positive: #60dfbd;
+  --danger: #ff93a4;
+  --warning: #ffc97f;
+  --soft: #382c64;
+  --accent: #b9a6ff;
+}
+[data-mode="dark"][data-theme="Aurora"] {
+  --accent: #63e0cd;
+  --soft: #123e40;
+}
+[data-mode="dark"][data-theme="Ember"] {
+  --accent: #ffa387;
+  --soft: #502a32;
+}
+:root {
+  --display: "Anton", Impact, sans-serif;
+  --acid: #dffc28;
+  --carbon: #17141a;
+  --paper: #fffaef;
+  --grape: #934de9;
+  --orange: #ff792b;
+}
+[data-theme="NoFace"] {
+  --canvas: #f3efe4;
+  --surface: var(--paper);
+  --ink: var(--carbon);
+  --muted: #655f58;
+  --line: #262028;
+  --accent: #6b28ba;
+  --soft: #e5d2ff;
+  --radius: 9px;
+  --shadow: 4px 4px 0 var(--carbon);
+}
+[data-mode="dark"][data-theme="NoFace"] {
+  --canvas: #18161b;
+  --surface: #262129;
+  --ink: #fff6df;
+  --line: #74697a;
+  --muted: #c9bfc9;
+  --accent: var(--acid);
+  --soft: #392947;
+}

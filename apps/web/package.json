@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@moonwitness/client": "workspace:*"
+    "@moonwitness/client": "workspace:*",
+    "@moonwitness/ui": "workspace:*",
+    "@moonwitness/assets": "workspace:*",
+    "@moonwitness/design": "workspace:*"
   }
 }

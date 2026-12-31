@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "@moonwitness/ui";
 import { useState } from "react";
 type Company = { id: number; name: string; workspace: string };
 type Data = {
@@ -89,7 +90,7 @@ export function Access({
               }
             }}
           >
-            <select
+            <Select
               aria-label="Tindakan"
               value={cmd}
               onChange={(e) => {
@@ -116,9 +117,9 @@ export function Access({
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
             {["workspace", "company"].includes(cmd) && (
-              <input
+              <Input
                 key={cmd}
                 name="label"
                 required
@@ -129,19 +130,19 @@ export function Access({
               />
             )}
             {cmd === "company" && (
-              <select name="workspace" aria-label="Workspace" required>
+              <Select name="workspace" aria-label="Workspace" required>
                 {state.workspaces.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             {cmd === "create" && (
               <>
-                <input type="email" name="email" placeholder="Email" required />
-                <input name="name" placeholder="Nama lengkap" required />
-                <input
+                <Input type="email" name="email" placeholder="Email" required />
+                <Input name="name" placeholder="Nama lengkap" required />
+                <Input
                   name="password"
                   type="password"
                   placeholder="Kata sandi (12+ karakter)"
@@ -153,7 +154,7 @@ export function Access({
               </>
             )}
             {cmd === "group" && (
-              <input
+              <Input
                 name="group"
                 placeholder="Kode grup, misalnya editor"
                 required
@@ -162,30 +163,30 @@ export function Access({
             {["add", "remove", "promote", "demote", "allow", "deny"].includes(
               cmd,
             ) && (
-              <select name="email" aria-label="Pengguna" required>
+              <Select name="email" aria-label="Pengguna" required>
                 {state.users.map((u) => (
                   <option key={u.email}>{u.email}</option>
                 ))}
-              </select>
+              </Select>
             )}
             {["allow", "deny"].includes(cmd) && (
-              <select aria-label="Perusahaan" name="company" required>
+              <Select aria-label="Perusahaan" name="company" required>
                 {companies.map((c) => (
                   <option value={c.id} key={c.id}>
                     {c.workspace} / {c.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             {["add", "remove", "grant", "revoke"].includes(cmd) && (
-              <select name="group" aria-label="Grup" required>
+              <Select name="group" aria-label="Grup" required>
                 {state.groups.map((g) => (
                   <option key={g.code}>{g.code}</option>
                 ))}
-              </select>
+              </Select>
             )}
             {["grant", "revoke"].includes(cmd) && (
-              <select
+              <Select
                 name="permission"
                 aria-label="Izin"
                 required
@@ -200,17 +201,19 @@ export function Access({
                     {pair.join(" · ")}
                   </option>
                 ))}
-              </select>
+              </Select>
             )}
             {cmd === "grant" &&
               state.scoped.includes(permission[0]) &&
               ["read", "write", "delete"].includes(permission[1]) && (
-                <select name="rule" aria-label="Aturan record">
+                <Select name="rule" aria-label="Aturan record">
                   <option value="own">Milik sendiri</option>
                   <option value="all">Seluruh perusahaan aktif</option>
-                </select>
+                </Select>
               )}
-            <button disabled={busy}>Simpan</button>
+            <Button type="submit" disabled={busy}>
+              Simpan
+            </Button>
           </form>
           <p>
             Keanggotaan grup berlaku di perusahaan aktif. Izin grup berlaku di

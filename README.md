@@ -106,3 +106,31 @@ Di **Kelola pengguna dan hak akses**, buat workspace lalu perusahaan di dalamnya
 Perintah CLI add dan remove menerima ID perusahaan opsional setelah kode grup. Jika tidak diberikan, CLI memakai perusahaan awal. Tambahkan own di akhir perintah grant untuk membatasi izin ke record milik sendiri.
 
 Lihat [arsitektur dan kontrak](docs/architecture.md). Implementasi Go tetap tersedia untuk pembanding dengan Go 1.24.6+ melalui `go test ./...` dan `echo '{"positive":4,"negative":7,"neutral":4}' | go run ./apps/cli`.
+
+## Moonwitness Design Kit
+
+Buka **Design Kit** dari header aplikasi atau kunjungi `/design/`. Katalog dapat digunakan sebelum login. Pilihan tema dan mode gelap disimpan di browser. Unduh semua aset melalui `/moonwitness-kit.zip` atau gunakan tombol per ikon di katalog.
+
+| Paket workspace | Isi |
+| --- | --- |
+| `@moonwitness/design` | Token warna, tipografi, bentuk, tema NoFace, Selene, Aurora dan Ember |
+| `@moonwitness/assets` | Ikon Lucide, logo hoodie, stiker, ilustrasi Kickflip dan Noodles, panorama SVG |
+| `@moonwitness/ui/raw` | Elemen dasar, kontrol input, dialog, tata letak, status |
+| `@moonwitness/ui/blocks` | Panel autentikasi, tabel, navigasi, pencarian, metrik, pemilih tema |
+
+Contoh penggunaan di aplikasi React yang dibangun dengan Vite:
+
+```tsx
+import "@moonwitness/ui/style.css";
+import { setTheme } from "@moonwitness/design";
+import { Button, Icon } from "@moonwitness/ui/raw";
+import { ThemePicker } from "@moonwitness/ui/blocks";
+
+setTheme("NoFace", false);
+
+export function Toolbar({ save }: { save: () => void }) {
+  return <><ThemePicker /><Button onClick={save}><Icon name="Save" />Simpan</Button></>;
+}
+```
+
+Gunakan `pnpm build` dari root untuk membangun kedua halaman dan ZIP. Jalankan `node package/ts-assets/art.mjs` hanya jika ingin membuat ulang tiga panorama SVG dari sumbernya. Lisensi Lucide, Anton dan Manrope disertakan dalam ZIP.

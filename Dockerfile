@@ -4,6 +4,9 @@ RUN --mount=type=secret,id=ca if [ -f /run/secrets/ca ]; then export NODE_EXTRA_
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY package/ts-client/package.json package/ts-client/
+COPY package/ts-ui/package.json package/ts-ui/
+COPY package/ts-design/package.json package/ts-design/
+COPY package/ts-assets/package.json package/ts-assets/
 RUN --mount=type=secret,id=ca if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; pnpm install --frozen-lockfile
 COPY . .
 RUN pnpm compile && pnpm prune --prod --config.confirmModulesPurge=false
