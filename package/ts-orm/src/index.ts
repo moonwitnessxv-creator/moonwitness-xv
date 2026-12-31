@@ -55,12 +55,33 @@ export function id(value: unknown): number {
     fail("Invalid id");
   return value;
 }
+export type Actor = {
+  id: number;
+  name: string;
+  email: string;
+  groups: string[];
+  permissions: string[];
+  superuser: boolean;
+};
 export class Environment {
   private readonly context = new AsyncLocalStorage<EntityManager>();
   constructor(
     readonly registry: Registry,
     private em: EntityManager,
+    readonly user?: Actor,
   ) {}
+  as(user: Actor) {
+    return new Environment(this.registry, this.em, user);
+  }
+  allows(name: string, op: string) {
+    if (this.user && ["res.user", "res.group"].includes(name) && op !== "read")
+      return false;
+    return (
+      !this.user ||
+      this.user.superuser ||
+      this.user.permissions.includes(name + ":" + op)
+    );
+  }
   private current() {
     return this.context.getStore() ?? this.em.fork();
   }
@@ -74,6 +95,7 @@ export class Environment {
       this.registry.models.get(name) ?? fail("Unknown model", 404),
       () => this.current(),
       this.registry.prepareCreate.get(name),
+      (op) => this.allows(name, op),
     );
   }
 }
@@ -81,10 +103,12 @@ class Recordset {
   constructor(
     private model: Model,
     private manager: () => EntityManager,
-    private prepare?: (data: Data) => Data,
+    private prepare: ((data: Data) => Data) | undefined,
+    private allows: (op: Operation) => boolean,
   ) {}
   private check(op: Operation) {
-    if (!this.model.access.includes(op)) fail("Access denied", 403);
+    if (!this.allows(op) || !this.model.access.includes(op))
+      fail("Access denied", 403);
     return this.model.table!;
   }
   private values(data: unknown, creating = false) {

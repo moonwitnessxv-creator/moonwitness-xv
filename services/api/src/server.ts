@@ -13,7 +13,9 @@ export async function server(reg: Registry, url?: string, token?: string) {
     ajv: { customOptions: { removeAdditional: false, coerceTypes: false } },
   });
   const orm = url ? await connect(reg, url) : undefined;
-  const env = orm && new Environment(reg, orm.em);
+  const provider = reg.active.find((a) => a.security);
+  const env =
+    orm && new Environment(reg, orm.em, await provider?.systemActor?.(orm.em));
   app.addHook("onClose", async () => {
     await orm?.close();
   });
@@ -23,23 +25,25 @@ export async function server(reg: Registry, url?: string, token?: string) {
         err.statusCode ??
         (["23505", "23503"].includes(err.code ?? "") ? 409 : 500);
       if (status >= 500) req.log.error(err);
-      reply
-        .code(status)
-        .send({
-          error:
-            status >= 500
-              ? "Internal error"
-              : status === 409
-                ? "Record conflict"
-                : err.message,
-        });
+      reply.code(status).send({
+        error:
+          status >= 500
+            ? "Internal error"
+            : status === 409
+              ? "Record conflict"
+              : err.message,
+      });
     },
   );
   await app.register(swagger);
+  const security = provider?.security;
+  if (security && orm && env) await security(app, orm, env);
+  app.decorateRequest("xv", undefined);
   app.get("/openapi.json", () => app.swagger());
   app.get("/api/v1/health", () => ({
     addons: reg.active.map((a) => a.name),
     persistence: !!env,
+    authentication: !!(security && env),
   }));
   app.register(
     async (api) => {
@@ -64,6 +68,10 @@ export async function server(reg: Registry, url?: string, token?: string) {
       api.register(
         async (models) => {
           models.addHook("onRequest", async (r) => {
+            if (security) {
+              if (!r.xv) fail("Login required", 401);
+              return;
+            }
             const got = Buffer.from(r.headers.authorization ?? ""),
               expected = Buffer.from("Bearer " + token);
             if (
@@ -73,31 +81,34 @@ export async function server(reg: Registry, url?: string, token?: string) {
             )
               fail("Unauthorized", 401);
           });
-          const records = (name: string) =>
-            env?.model(name) ?? fail("Database required", 503);
+          const records = (r: import("fastify").FastifyRequest<Params>) =>
+            (r.xv ?? env)?.model(r.params.model) ??
+            fail("Database required", 503);
           type Params = {
             Params: { model: string; id: string; action: string };
           };
           models.post<Params>("/:model/search", (r) => {
-            return records(r.params.model).searchRead(object(r.body));
+            return records(r).searchRead(object(r.body));
           });
           models.post<Params>("/:model/read", (r) =>
-            records(r.params.model).browse(id(object(r.body).id)),
+            records(r).browse(id(object(r.body).id)),
           );
           models.post<Params>("/:model/create", (r) =>
-            records(r.params.model).create(r.body),
+            records(r).create(r.body),
           );
           models.patch<Params>("/:model/:id", (r) =>
-            records(r.params.model).write(Number(r.params.id), r.body),
+            records(r).write(Number(r.params.id), r.body),
           );
           models.delete<Params>("/:model/:id", (r) =>
-            records(r.params.model).unlink(Number(r.params.id)),
+            records(r).unlink(Number(r.params.id)),
           );
           models.post<Params>("/:model/actions/:action", (r) => {
             const action =
               reg.actions.get(r.params.model + ":" + r.params.action) ??
               fail("Unknown action", 404);
-            return action.run(r.body, env);
+            if (r.xv && !r.xv.allows(action.model, "action:" + action.name))
+              fail("Access denied", 403);
+            return action.run(r.body, r.xv ?? env);
           });
         },
         { prefix: "/models" },

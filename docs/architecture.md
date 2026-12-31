@@ -43,7 +43,13 @@ Pembagi nol menghasilkan null. HOLD jika Q positif atau selisih berbobot nol. Se
 
 ## Tahap lanjutan
 
-1. Simpan versi sumber, rentang Unicode, revisi, alasan dan reviewer. Tambahkan autentikasi dan batas workspace sebelum akses publik.
+1. Simpan versi sumber, rentang Unicode, revisi, alasan dan reviewer. Tambahkan batas workspace dan aturan per record sebelum akses publik.
 2. Buat editor atom/bond, perbandingan BEFORE dan AFTER, ekspor serta benchmark terhadap label manual dan bobot 50:50.
 3. Tambahkan adapter Atlas dan Rockway, worker NLP Python bila dibutuhkan. Tinjau setiap usulan AI dengan bukti. Pisahkan pemetaan atribut eksplisit dan interpretatif.
 4. Isolasi eksperimen 3:4, 4:3, massa dan nomor atom dari scoring produksi. Evaluasi Rust/WASM hanya setelah profiling.
+
+## Addon Auth
+
+GET /api/v1/auth/session mengembalikan status onboarding dan identitas sesi. POST ke /api/v1/auth/onboard, login dan logout memakai JSON. Endpoint admin di prefix yang sama hanya untuk superuser. Kode onboarding disimpan sebagai digest dan dikonsumsi secara atomik bersama pembuatan superuser. Kredensial memakai scrypt dengan salt acak. Sesi memakai token acak 256 bit yang disimpan sebagai digest di PostgreSQL.
+
+Setiap request mendapat Environment terpisah berisi aktor dan izin terbaru. Handler model memeriksa ACL pada recordset dan memeriksa izin action secara terpisah. Auth mengelola mutasi pengguna dan grup lewat jalur khusus. Endpoint penyimpanan MĪZĀN memeriksa izin create yang sama. Endpoint skor stateless tetap terbuka.

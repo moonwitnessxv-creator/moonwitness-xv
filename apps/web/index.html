@@ -140,6 +140,50 @@
     [hidden] {
       display: none !important;
     }
+    .login {
+      max-width: 470px;
+      margin: 8vh auto;
+      padding: clamp(20px, 5vw, 38px);
+    }
+    .login h2 {
+      margin: 10px 0 22px;
+    }
+    .login label {
+      display: block;
+      margin: 16px 0;
+      font-size: 15px;
+    }
+    .login input {
+      display: block;
+      margin-top: 6px;
+      width: 100%;
+      border: 1px solid #525679;
+      background: #14162a;
+      color: white;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .login button {
+      width: 100%;
+      background: #caff64;
+      color: #171a27;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .login code {
+      color: #caff64;
+    }
+    .access {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .access > * {
+      min-width: 0;
+      max-width: 100%;
+      flex: 1 1 180px;
+      border-radius: 8px;
+    }
   </style>
   <header>MOONWITNESS XV <span>WORKSPACE</span></header>
   <div id="workspace"></div>

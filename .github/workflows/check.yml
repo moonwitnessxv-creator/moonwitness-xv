@@ -21,4 +21,4 @@ jobs:
           export POSTGRES_PASSWORD=$(openssl rand -hex 24)
           docker compose up -d --build
           curl --retry 15 --retry-delay 2 --retry-all-errors -f http://127.0.0.1:8080/health
-          DATABASE_URL=compose node tests/smoke.mjs
+          XV_TEST_SETUP=$(docker compose exec -T api node dist/apps/cli/xv.js auth setup) node tests/auth.mjs

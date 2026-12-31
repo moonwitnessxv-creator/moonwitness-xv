@@ -1,3 +1,9 @@
+import type { EntityManager, MikroORM } from "@mikro-orm/postgresql";
+declare module "fastify" {
+  interface FastifyRequest {
+    xv?: Environment;
+  }
+}
 import { describe, type XVModel } from "./decorators.js";
 export { model, extend, XVModel } from "./decorators.js";
 import type { FastifyInstance } from "fastify";
@@ -42,6 +48,15 @@ type View = {
   type: "list" | "form";
 };
 export type Addon = {
+  systemActor?: (
+    em: EntityManager,
+  ) => Promise<import("../../ts-orm/src/index.js").Actor>;
+  migrate?: (em: EntityManager) => Promise<void>;
+  security?: (
+    app: FastifyInstance,
+    orm: MikroORM,
+    env: Environment,
+  ) => Promise<void>;
   name: string;
   title: string;
   version: string;

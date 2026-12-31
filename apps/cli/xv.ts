@@ -8,7 +8,7 @@ const path = ".xv/addons.json";
 const addons = await discover();
 const roots: string[] = existsSync(path)
   ? JSON.parse(readFileSync(path, "utf8"))
-  : ["base", "web", "mizan"];
+  : ["base", "auth", "web", "mizan"];
 const reg = registry(addons, roots);
 const url = process.env.DATABASE_URL;
 const print = (value: unknown) => console.log(JSON.stringify(value, null, 2));
@@ -40,6 +40,8 @@ async function database(target = reg, mode = "migrate") {
       });
     }
     await orm.em.transactional(async (em) => {
+      if (mode === "migrate")
+        for (const addon of target.active) await addon.migrate?.(em);
       for (const [table, items] of Object.entries({
         xv_ir_model: [...target.models.values()],
         xv_ir_model_field: [...target.models.values()].flatMap((m) =>
@@ -81,7 +83,27 @@ async function database(target = reg, mode = "migrate") {
     await orm.close();
   }
 }
-if (command === "start" || command === "dev") {
+if (command === "auth") {
+  if (!reg.active.some((a) => a.name === "auth")) fail("Install auth first");
+  const { manage, audit } =
+    await import("../../package/addon-auth/src/store.js");
+  const orm = await connect(reg, url ?? fail("Set DATABASE_URL"));
+  try {
+    const code = await orm.em.transactional(async (tx) => {
+      const result = await manage(
+        tx,
+        reg,
+        process.argv.slice(3),
+        process.env.XV_PASSWORD,
+      );
+      if (sub !== "setup") await audit(tx, "auth." + sub);
+      return result;
+    });
+    if (code) console.log(code);
+  } finally {
+    await orm.close();
+  }
+} else if (command === "start" || command === "dev") {
   const app = await server(reg, url, process.env.XV_ADMIN_TOKEN);
   console.log(
     await app.listen({

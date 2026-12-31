@@ -102,7 +102,9 @@ export default defineAddon({
       { schema: { body: analysis } },
       async (req) => {
         const result = evaluate(req.body);
-        const row = await env
+        if (env?.registry.active.some((a) => a.security) && !req.xv)
+          fail("Login required", 401);
+        const row = await (req.xv ?? env)
           ?.model("mizan.analysis")
           .create({ payload: req.body });
         return { id: row?.id ?? null, score: result };
