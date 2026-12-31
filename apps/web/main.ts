@@ -1,3 +1,4 @@
+import { t, subscribe } from "../../package/addon-i18n/src/ui.js";
 import {
   client,
   counts,
@@ -29,8 +30,8 @@ export async function start(company?: number) {
       el("after").textContent = summary(s);
       el("detail").textContent = [
         s.status,
-        "Cakupan " + pct(s.coverage),
-        "Rentang " + pct(s.minimum) + " – " + pct(s.maximum),
+        t("Cakupan ") + pct(s.coverage),
+        t("Rentang ") + pct(s.minimum) + " – " + pct(s.maximum),
       ].join(" · ");
     } catch (e) {
       if (current === version) report(e);
@@ -70,8 +71,8 @@ export async function start(company?: number) {
       const { id } = await api.analyze(draft);
       if (current === version)
         el("notice").textContent = id
-          ? "Tersimpan #" + id
-          : "Diperiksa tanpa penyimpanan. Database belum aktif.";
+          ? t("Tersimpan #") + id
+          : t("Diperiksa tanpa penyimpanan. Database belum aktif.");
     } catch (e) {
       report(e);
     } finally {
@@ -79,4 +80,17 @@ export async function start(company?: number) {
     }
   };
   render();
+  subscribe(() => void refresh());
+}
+
+for (const node of document.querySelectorAll<HTMLElement>(
+  "#editor [data-en]",
+)) {
+  const original = node.textContent;
+  function update() {
+    node.textContent =
+      document.documentElement.lang === "en" ? node.dataset.en! : original;
+  }
+  subscribe(update);
+  update();
 }

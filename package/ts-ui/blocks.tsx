@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../addon-i18n/src/ui.js";
 import { useState, type ReactNode, type ComponentProps } from "react";
 import { fourLah, mark, type IconName } from "@moonwitness/assets";
 import { themes, setTheme, type Theme } from "@moonwitness/design";
@@ -130,18 +131,19 @@ export function Pager({
   total: number;
   onPage: (page: number) => void;
 }) {
+  useLanguage();
   return (
     <Row>
       <IconButton
         icon="ChevronLeft"
-        label="Sebelumnya"
+        label={t("Sebelumnya")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       />
       {page} / {total}
       <IconButton
         icon="ChevronRight"
-        label="Berikutnya"
+        label={t("Berikutnya")}
         disabled={page >= total}
         onClick={() => onPage(page + 1)}
       />
@@ -179,6 +181,7 @@ export function DataTable({
   );
 }
 export function ThemePicker() {
+  useLanguage();
   const root = document.documentElement;
   const [dark, mode] = useState(root.dataset.mode === "dark");
   function apply(name: Theme, d: boolean) {
@@ -189,7 +192,7 @@ export function ThemePicker() {
   return (
     <Row>
       <Select
-        aria-label="Tema"
+        aria-label={t("Tema")}
         defaultValue={root.dataset.theme}
         onChange={(e) => apply(e.target.value as Theme, dark)}
       >
@@ -199,7 +202,7 @@ export function ThemePicker() {
       </Select>
       <IconButton
         icon={dark ? "Sun" : "Moon"}
-        label={dark ? "Mode terang" : "Mode gelap"}
+        label={dark ? t("Mode terang") : t("Mode gelap")}
         onClick={() => apply((root.dataset.theme as Theme) || themes[0], !dark)}
       />
     </Row>
@@ -216,10 +219,13 @@ export function AuthPanel({
 }) {
   return (
     <div className="x-auth">
-      <img
-        src={fourLah}
-        alt="4-Lah — The Bos, berhoodie dengan tato koi dan peoni"
-      />
+      <div className="x-cover">
+        <img
+          src={fourLah}
+          alt="4-Lah — The Bos, berhoodie dengan tato koi dan peoni"
+        />
+        <span aria-hidden="true">★ 4-LAH　/　37</span>
+      </div>
       <section className="login">
         <Stack>
           <div>

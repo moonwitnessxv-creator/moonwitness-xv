@@ -8,7 +8,12 @@ const addons = await discover(),
   reg = registry(addons, ["mizan"]);
 const sample = JSON.parse(readFileSync("apps/web/sample.json", "utf8"));
 test("dependencies, extension isolation and collisions", () => {
-  expect(reg.active.map((a) => a.name)).toEqual(["base", "web", "mizan"]);
+  expect(reg.active.map((a) => a.name)).toEqual([
+    "base",
+    "i18n",
+    "web",
+    "mizan",
+  ]);
   expect(reg.models.get("res.user")?.fields.mizan_reviewer.type).toBe(
     "boolean",
   );
@@ -51,6 +56,10 @@ test("43:57 formula and boundaries", () => {
 });
 test("metadata, ACL, actions and analysis validation", async () => {
   const app = await server(reg, undefined, "test-token");
+  expect((await app.inject("/api/v1/languages")).json()).toEqual({
+    fallback: "id",
+    languages: { id: "Indonesia", en: "English" },
+  });
   try {
     expect(
       (await app.inject("/api/v1/metadata/views/base.users")).json().model,
@@ -167,4 +176,13 @@ test("automatic setup requires an opted-in local browser and same origin", () =>
   } finally {
     vi.unstubAllEnvs();
   }
+});
+
+import { resolveLocale } from "../package/addon-i18n/src/locale.js";
+test("explicit language wins, auto respects supported regional preferences", () => {
+  expect(resolveLocale("auto", ["fr", "en-US", "id"])).toBe("en");
+  expect(resolveLocale("auto", ["id_ID", "en"])).toBe("id");
+  expect(resolveLocale("id", ["en"])).toBe("id");
+  expect(resolveLocale("en", ["id"])).toBe("en");
+  expect(resolveLocale(null, ["fr"])).toBe("id");
 });

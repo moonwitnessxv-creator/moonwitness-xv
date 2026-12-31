@@ -104,7 +104,8 @@ output {
 }
 @media (max-width: 620px) {
   #mast select {
-    display: none;
+    padding: 7px;
+    font-size: 13px;
   }
   #mast .x-row {
     gap: 6px;
@@ -128,5 +129,35 @@ output {
   }
   .login h1 {
     font-size: clamp(28px, 8.6vw, 36px);
+  }
+}
+body:has(.login) {
+  background-image: var(--print-dots);
+  background-size: 9px 9px;
+}
+#mast .top {
+  border-bottom: 0;
+  padding-bottom: 12px;
+}
+#mast::after {
+  content: "";
+  display: block;
+  background: var(--print-check) 0 0 / 18px 18px;
+  height: 9px;
+  border: 1px solid var(--carbon);
+}
+#mast a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--print-hot);
+}
+@media (max-width: 620px) {
+  #mast .top > .x-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #mast .top > .x-row > .x-row {
+    width: 100%;
+    justify-content: space-between;
   }
 }

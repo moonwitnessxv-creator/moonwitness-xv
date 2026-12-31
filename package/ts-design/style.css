@@ -100,3 +100,23 @@
   --accent: #ffad70;
   --soft: #284746;
 }
+
+/* Screen print primitives used by the posters, forms and kit. */
+:root {
+  --print-weight: 2px;
+  --print-offset: 5px;
+  --print-angle: -3deg;
+  --print-key: var(--print-weight) solid var(--carbon);
+  --print-shadow: var(--print-offset) var(--print-offset) 0 var(--carbon);
+  --print-dots: radial-gradient(
+    color-mix(in srgb, var(--ink) 14%, transparent) 1px,
+    transparent 1px
+  );
+  --print-check: repeating-conic-gradient(
+    var(--carbon) 0 25%,
+    var(--paper) 0 50%
+  );
+  --print-hot: #ef4828;
+  --print-teal: #185658;
+  --print-stock: #ffefcf;
+}

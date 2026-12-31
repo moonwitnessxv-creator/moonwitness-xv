@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../addon-i18n/src/ui.js";
 import {
   useState,
   useId,
@@ -128,13 +129,16 @@ export function Row(p: Props<"div">) {
   return <div className="x-row" {...p} />;
 }
 export function PasswordInput(p: Props<"input">) {
+  useLanguage();
   const [show, toggle] = useState(false);
   return (
     <div className="x-inline">
       <Input {...p} type={show ? "text" : "password"} />
       <button
         type="button"
-        aria-label={show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+        aria-label={
+          show ? t("Sembunyikan kata sandi") : t("Tampilkan kata sandi")
+        }
         aria-pressed={show}
         onClick={() => toggle(!show)}
       >
@@ -162,6 +166,7 @@ export function Dialog({
   close: () => void;
   children: ReactNode;
 }) {
+  useLanguage();
   const ref = useRef<HTMLDialogElement>(null),
     id = useId();
   useEffect(() => {
@@ -178,7 +183,7 @@ export function Dialog({
     >
       <Row>
         <h3 id={id}>{title}</h3>
-        <IconButton label="Tutup" icon="X" onClick={close} />
+        <IconButton label={t("Tutup")} icon="X" onClick={close} />
       </Row>
       {children}
     </dialog>

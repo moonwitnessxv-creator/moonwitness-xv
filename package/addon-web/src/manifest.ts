@@ -5,7 +5,7 @@ export default defineAddon({
   name: "web",
   title: "Web",
   version: "1.0.0",
-  depends: ["base"],
+  depends: ["i18n"],
   register(app) {
     app.register(serve, { root: resolve("dist/public") });
   },

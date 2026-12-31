@@ -134,3 +134,9 @@ export function Toolbar({ save }: { save: () => void }) {
 ```
 
 Gunakan `pnpm build` dari root untuk membangun kedua halaman dan ZIP. Jalankan `node package/ts-assets/art.mjs` hanya jika ingin membuat ulang tiga panorama SVG dari sumbernya. Lisensi Lucide, Anton dan Manrope disertakan dalam ZIP.
+
+### Bahasa dan desain
+
+Addon web memuat `i18n` sebagai dependensi. `GET /api/v1/languages` menyediakan daftar bahasa dan bahasa cadangan. Auto memilih bahasa pertama yang didukung di daftar browser, termasuk id-ID dan en-US. Jika tidak ada yang cocok, UI memakai Indonesia. Pemilih bahasa menyimpan preferensi di browser ini lewat `xv-language`. Pilih Auto untuk kembali mengikuti browser. Data pengguna, teks sumber dan cerita karakter tetap asli.
+
+Tambahkan pesan UI di `package/addon-i18n/src/messages.ts`, panggil `useLanguage()` di komponen dan gunakan `t()` untuk label. Gunakan token `--print-*` dari paket desain untuk garis tepi, bayangan, tekstur dan warna khas poster. Pratinjau komponen tersedia di `/design/`, galeri di `/cast/`.

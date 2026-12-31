@@ -19,4 +19,9 @@ export const swatches = [
   "positive",
   "warning",
   "danger",
+  "acid",
+  "print-hot",
+  "print-teal",
+  "print-stock",
+  "carbon",
 ] as const;

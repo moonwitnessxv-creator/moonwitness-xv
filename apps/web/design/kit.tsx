@@ -1,3 +1,8 @@
+import {
+  t,
+  useLanguage,
+  LanguagePicker,
+} from "../../../package/addon-i18n/src/ui.js";
 import "../theme.js";
 import "./kit.css";
 import { createRoot } from "react-dom/client";
@@ -71,13 +76,14 @@ function Section({
   );
 }
 function Foundation() {
+  useLanguage();
   return (
     <Section id="design" n="01" title="Design set">
       <Surface>
         <Stack>
           <Row>
-            <h3>Warna semantik</h3>
-            <a href="#top">Ganti tema ↑</a>
+            <h3>{t("Warna semantik")}</h3>
+            <a href="#top">{t("Ganti tema ↑")}</a>
           </Row>
           <div className="swatches">
             {swatches.map((key) => (
@@ -101,8 +107,9 @@ function Foundation() {
               <small>BODY / MANROPE</small>
               <h3>Aa Bb Cc • 1234567890</h3>
               <p>
-                Satu identitas visual untuk setiap workspace. Pilih tema di atas
-                untuk melihat komponen berubah.
+                {t(
+                  "Satu identitas visual untuk setiap workspace. Pilih tema di atas untuk melihat komponen berubah.",
+                )}
               </p>
               <code>Space / 4 · 8 · 12 · 16 · 24 · 32</code>
             </Stack>
@@ -113,6 +120,7 @@ function Foundation() {
   );
 }
 function Raw() {
+  useLanguage();
   const [value, set] = useState(68),
     [open, show] = useState(false),
     [count, click] = useState(0);
@@ -121,21 +129,25 @@ function Raw() {
       <div className="cols">
         <Surface>
           <Stack>
-            <h3>Aksi & status</h3>
+            <h3>{t("Aksi & status")}</h3>
             <Row>
               <Button onClick={() => show(true)}>
-                <Icon name="Plus" />
-                Buka dialog
+                <Icon name="Plus" /> {t("Buka dialog")}{" "}
               </Button>
               <Button tone="neutral" onClick={() => click(count + 1)}>
-                Klik · {count}
+                {" "}
+                {t("Klik ·")} {count}
               </Button>
-              <Button disabled>Nonaktif</Button>
+              <Button disabled>{t("Nonaktif")}</Button>
             </Row>
-            <Dialog open={open} title="Contoh dialog" close={() => show(false)}>
+            <Dialog
+              open={open}
+              title={t("Contoh dialog")}
+              close={() => show(false)}
+            >
               <Stack>
-                <p>Tekan Esc atau tombol di bawah untuk kembali.</p>
-                <Button onClick={() => show(false)}>Selesai</Button>
+                <p>{t("Tekan Esc atau tombol di bawah untuk kembali.")}</p>
+                <Button onClick={() => show(false)}>{t("Selesai")}</Button>
               </Stack>
             </Dialog>
             <Row>
@@ -153,7 +165,7 @@ function Raw() {
               <Avatar name="Moon Witness" />
               <Spinner />
               <IconButton
-                label="Atur ulang"
+                label={t("Atur ulang")}
                 icon="RefreshCw"
                 onClick={() => {
                   click(0);
@@ -164,10 +176,10 @@ function Raw() {
             <Skeleton />
             <Row>
               <label>
-                <Switch defaultChecked /> Aktif
+                <Switch defaultChecked /> {t("Aktif")}{" "}
               </label>
               <label>
-                <CheckBox /> Simpan
+                <CheckBox /> {t("Simpan")}{" "}
               </label>
               <label>
                 <Radio name="channel" defaultChecked /> A
@@ -176,35 +188,35 @@ function Raw() {
                 <Radio name="channel" /> B
               </label>
             </Row>
-            <Field label={"Progres · " + value + "%"}>
+            <Field label={t("Progres · ") + value + "%"}>
               <Slider
                 value={value}
                 onChange={(e) => set(Number(e.target.value))}
               />
             </Field>
-            <Progress aria-label="Progres" value={value} />
+            <Progress aria-label={t("Progres")} value={value} />
           </Stack>
         </Surface>
         <Surface>
           <Stack>
-            <h3>Formulir</h3>
-            <Field label="Nama">
-              <Input placeholder="Nama lengkap" />
+            <h3>{t("Formulir")}</h3>
+            <Field label={t("Nama")}>
+              <Input placeholder={t("Nama lengkap")} />
             </Field>
-            <Field label="Kata sandi">
+            <Field label={t("Kata sandi")}>
               <PasswordInput
-                placeholder="Contoh interaksi"
+                placeholder={t("Contoh interaksi")}
                 autoComplete="off"
               />
             </Field>
-            <Field label="Peran">
+            <Field label={t("Peran")}>
               <Select>
                 <option>Editor</option>
                 <option>Reviewer</option>
               </Select>
             </Field>
-            <Field label="Catatan" hint="Data contoh tidak disimpan.">
-              <Textarea placeholder="Tulis sesuatu…" rows={3} />
+            <Field label={t("Catatan")} hint={t("Data contoh tidak disimpan.")}>
+              <Textarea placeholder={t("Tulis sesuatu…")} rows={3} />
             </Field>
           </Stack>
         </Surface>
@@ -213,59 +225,63 @@ function Raw() {
   );
 }
 function Blocks() {
+  useLanguage();
   const [page, setPage] = useState(1),
     [tab, select] = useState(0);
   return (
     <Section id="blocks" n="03" title="Blocks">
       <Stack>
         <Breadcrumbs
-          items={[{ label: "Katalog", href: "#top" }, { label: "Contoh blok" }]}
+          items={[
+            { label: t("Katalog"), href: "#top" },
+            { label: t("Contoh blok") },
+          ]}
         />
         <div className="cols">
           <Stat
-            label="Komponen React"
+            label={t("Komponen React")}
             value={Object.keys(UI).length}
             detail={<Badge>UI</Badge>}
           />
           <Stat
-            label="Ikon tersedia"
+            label={t("Ikon tersedia")}
             value={Object.keys(icons).length}
             detail={<Badge tone="positive">SVG</Badge>}
           />
         </div>
-        <Alert tone="positive">Contoh workspace siap digunakan.</Alert>
+        <Alert tone="positive">{t("Contoh workspace siap digunakan.")}</Alert>
         <Surface>
           <Stack>
             <Segments
-              items={["Anggota", "Undangan"]}
+              items={[t("Anggota"), t("Undangan")]}
               active={tab}
               onChange={select}
             />
             {tab === 0 ? (
               <>
                 <DataTable
-                  headers={["Nama", "Peran", "Status"]}
+                  headers={[t("Nama"), t("Peran"), "Status"]}
                   rows={[
                     [
                       page === 1 ? "Ayu" : "Nanda",
                       page === 1 ? "Reviewer" : "Editor",
-                      <Badge tone="positive">Aktif</Badge>,
+                      <Badge tone="positive">{t("Aktif")}</Badge>,
                     ],
                   ]}
                 />
                 <Pager page={page} total={2} onPage={setPage} />
               </>
             ) : (
-              <EmptyState title="Belum ada undangan">
+              <EmptyState title={t("Belum ada undangan")}>
                 <img
                   src={noodles}
                   width="150"
-                  alt="NoFace menunggu sambil makan mi"
+                  alt={t("NoFace menunggu sambil makan mi")}
                 />
-                <p>Undangan baru akan muncul di sini.</p>
+                <p>{t("Undangan baru akan muncul di sini.")}</p>
               </EmptyState>
             )}
-            <Accordion title="Cara memakai blok">
+            <Accordion title={t("Cara memakai blok")}>
               <code>
                 import {"{ DataTable, Pager }"} from '@moonwitness/ui/blocks'
               </code>
@@ -277,17 +293,18 @@ function Blocks() {
   );
 }
 function Library() {
+  useLanguage();
   const [query, filter] = useState("");
   const names = (Object.keys(icons) as IconName[]).filter((k) =>
     k.toLowerCase().includes(query.toLowerCase().trim()),
   );
   return (
-    <Section id="icons" n="04" title="Ikon">
+    <Section id="icons" n="04" title={t("Ikon")}>
       <Stack>
         <Row>
           <Search
             onChange={(e) => filter(e.target.value)}
-            placeholder="Cari ikon, misalnya Moon"
+            placeholder={t("Cari ikon, misalnya Moon")}
           />
           <Badge>{names.length} SVG</Badge>
         </Row>
@@ -295,7 +312,7 @@ function Library() {
           {names.map((k) => (
             <button
               key={k}
-              title={"Unduh " + k + ".svg"}
+              title={t("Unduh ") + k + ".svg"}
               onClick={(e) => {
                 const svg = e.currentTarget
                   .querySelector("svg")!
@@ -316,23 +333,29 @@ function Library() {
             </button>
           ))}
         </div>
-        {!names.length && <EmptyState title="Ikon tidak ditemukan" />}
+        {!names.length && <EmptyState title={t("Ikon tidak ditemukan")} />}
         <small>
-          Lucide · Klik ikon untuk mengunduh SVG. Lisensi disertakan dalam ZIP.
+          {" "}
+          {t(
+            "Lucide · Klik ikon untuk mengunduh SVG. Lisensi disertakan dalam ZIP.",
+          )}{" "}
         </small>
       </Stack>
     </Section>
   );
 }
 function Art() {
+  useLanguage();
   return (
-    <Section id="art" n="05" title="Artwork & stiker">
+    <Section id="art" n="05" title={t("Artwork & stiker")}>
       <Row>
         <a className="x-link" href="/cast/">
-          Galeri karakter
+          {" "}
+          {t("Galeri karakter")}{" "}
         </a>
         <a className="x-link" href="/noface-37.zip" download>
-          Unduh 37 karakter
+          {" "}
+          {t("Unduh 37 karakter")}{" "}
         </a>
       </Row>
       <div className="art">
@@ -365,13 +388,17 @@ function Art() {
   );
 }
 function Kit() {
+  useLanguage();
   return (
     <div id="top">
       <header>
         <a href="/">
           <Brand />
         </a>
-        <ThemePicker />
+        <Row>
+          <LanguagePicker />
+          <ThemePicker />
+        </Row>
       </header>
       <div className="poster">
         <div>
@@ -382,26 +409,25 @@ function Kit() {
             <span>DESIGN KIT</span>
           </h1>
           <a className="x-link" href="/moonwitness-kit.zip" download>
-            <Icon name="Download" />
-            Unduh paket aset
+            <Icon name="Download" /> {t("Unduh paket aset")}{" "}
           </a>
         </div>
         <img src={fourLah} alt="4-Lah — The Bos" />
       </div>
       <nav>
-        <a href="/cast/">Karakter</a>
+        <a href="/cast/">{t("Karakter")}</a>
         {Object.entries({
           design: "Design set",
           raw: "Raw",
           blocks: "Blocks",
-          icons: "Ikon",
+          icons: t("Ikon"),
           art: "Artwork",
         }).map(([id, name]) => (
           <a key={id} href={"#" + id}>
             {name}
           </a>
         ))}
-        <a href="#top" aria-label="Ke atas">
+        <a href="#top" aria-label={t("Ke atas")}>
           <Icon name="ArrowUp" />
         </a>
       </nav>
@@ -411,7 +437,7 @@ function Kit() {
       <Library />
       <Art />
       <footer>
-        <a href="/">← Kembali ke aplikasi</a>
+        <a href="/">{t("← Kembali ke aplikasi")}</a>
       </footer>
     </div>
   );

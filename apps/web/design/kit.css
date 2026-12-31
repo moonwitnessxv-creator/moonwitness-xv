@@ -207,3 +207,37 @@
   background: #fff5df;
   padding: 10px;
 }
+#kit .poster {
+  box-shadow: var(--print-shadow);
+  border: var(--print-key);
+  background:
+    radial-gradient(#ffffff20 1px, transparent 1px) 0 0/8px 8px,
+    var(--carbon);
+}
+#kit .poster img {
+  background: var(--print-stock);
+  padding: 0;
+}
+#kit .poster h1 {
+  transform: rotate(var(--print-angle));
+}
+#kit .poster b {
+  background: var(--print-hot);
+  color: var(--carbon);
+  padding: 4px 8px;
+  display: inline-block;
+  transform: rotate(1deg);
+}
+#kit .chapter h2 em {
+  background: var(--acid);
+  color: var(--carbon);
+  border: var(--print-key);
+  box-shadow: var(--print-shadow);
+}
+#kit .poster .x-link:hover {
+  color: var(--carbon);
+  text-decoration: underline;
+}
+#kit nav {
+  border-bottom: 2px solid var(--line);
+}

@@ -1,3 +1,4 @@
+import { t, useLanguage } from "../../package/addon-i18n/src/ui.js";
 import { Button, Input, Select } from "@moonwitness/ui";
 import { useState } from "react";
 type Company = { id: number; name: string; workspace: string };
@@ -21,6 +22,7 @@ export function Access({
   company: number;
   companies: Company[];
 }) {
+  useLanguage();
   const [permission, pick] = useState<string[]>([]);
   const [state, set] = useState<Data>();
   const [message, notify] = useState("");
@@ -37,10 +39,10 @@ export function Access({
     <details
       onToggle={(e) => {
         if (e.currentTarget.open)
-          load().catch(() => notify("Gagal memuat akses."));
+          load().catch(() => notify(t("Gagal memuat akses.")));
       }}
     >
-      <summary>Kelola pengguna dan hak akses</summary>
+      <summary>{t("Kelola pengguna dan hak akses")}</summary>
       {state && (
         <section>
           <form
@@ -52,7 +54,7 @@ export function Access({
               if (
                 cmd === "promote" &&
                 !window.confirm(
-                  "Berikan seluruh hak superuser kepada " +
+                  t("Berikan seluruh hak superuser kepada ") +
                     data.get("email") +
                     "?",
                 )
@@ -82,16 +84,16 @@ export function Access({
                 form.reset();
                 pick([]);
                 await load();
-                notify("Perubahan tersimpan.");
+                notify(t("Perubahan tersimpan."));
               } catch {
-                notify("Periksa isian, duplikasi, dan sesi Anda.");
+                notify(t("Periksa isian, duplikasi, dan sesi Anda."));
               } finally {
                 setBusy(false);
               }
             }}
           >
             <Select
-              aria-label="Tindakan"
+              aria-label={t("Tindakan")}
               value={cmd}
               onChange={(e) => {
                 choose(e.target.value);
@@ -100,18 +102,18 @@ export function Access({
               }}
             >
               {Object.entries({
-                workspace: "Buat workspace",
-                company: "Buat perusahaan",
-                allow: "Beri akses perusahaan",
-                deny: "Cabut akses perusahaan",
-                create: "Buat pengguna",
-                group: "Buat grup",
-                add: "Masukkan ke grup",
-                remove: "Keluarkan dari grup",
-                grant: "Berikan izin",
-                revoke: "Cabut izin",
-                promote: "Jadikan superuser",
-                demote: "Cabut hak superuser",
+                workspace: t("Buat workspace"),
+                company: t("Buat perusahaan"),
+                allow: t("Beri akses perusahaan"),
+                deny: t("Cabut akses perusahaan"),
+                create: t("Buat pengguna"),
+                group: t("Buat grup"),
+                add: t("Masukkan ke grup"),
+                remove: t("Keluarkan dari grup"),
+                grant: t("Berikan izin"),
+                revoke: t("Cabut izin"),
+                promote: t("Jadikan superuser"),
+                demote: t("Cabut hak superuser"),
               }).map(([v, label]) => (
                 <option key={v} value={v}>
                   {label}
@@ -125,7 +127,9 @@ export function Access({
                 required
                 maxLength={120}
                 placeholder={
-                  cmd === "workspace" ? "Nama workspace" : "Nama perusahaan"
+                  cmd === "workspace"
+                    ? t("Nama workspace")
+                    : t("Nama perusahaan")
                 }
               />
             )}
@@ -141,11 +145,11 @@ export function Access({
             {cmd === "create" && (
               <>
                 <Input type="email" name="email" placeholder="Email" required />
-                <Input name="name" placeholder="Nama lengkap" required />
+                <Input name="name" placeholder={t("Nama lengkap")} required />
                 <Input
                   name="password"
                   type="password"
-                  placeholder="Kata sandi (12+ karakter)"
+                  placeholder={t("Kata sandi (12+ karakter)")}
                   minLength={12}
                   maxLength={256}
                   autoComplete="new-password"
@@ -156,21 +160,21 @@ export function Access({
             {cmd === "group" && (
               <Input
                 name="group"
-                placeholder="Kode grup, misalnya editor"
+                placeholder={t("Kode grup, misalnya editor")}
                 required
               />
             )}
             {["add", "remove", "promote", "demote", "allow", "deny"].includes(
               cmd,
             ) && (
-              <Select name="email" aria-label="Pengguna" required>
+              <Select name="email" aria-label={t("Pengguna")} required>
                 {state.users.map((u) => (
                   <option key={u.email}>{u.email}</option>
                 ))}
               </Select>
             )}
             {["allow", "deny"].includes(cmd) && (
-              <Select aria-label="Perusahaan" name="company" required>
+              <Select aria-label={t("Perusahaan")} name="company" required>
                 {companies.map((c) => (
                   <option value={c.id} key={c.id}>
                     {c.workspace} / {c.name}
@@ -179,7 +183,7 @@ export function Access({
               </Select>
             )}
             {["add", "remove", "grant", "revoke"].includes(cmd) && (
-              <Select name="group" aria-label="Grup" required>
+              <Select name="group" aria-label={t("Grup")} required>
                 {state.groups.map((g) => (
                   <option key={g.code}>{g.code}</option>
                 ))}
@@ -188,13 +192,14 @@ export function Access({
             {["grant", "revoke"].includes(cmd) && (
               <Select
                 name="permission"
-                aria-label="Izin"
+                aria-label={t("Izin")}
                 required
                 defaultValue=""
                 onChange={(e) => pick(JSON.parse(e.target.value))}
               >
                 <option disabled value="">
-                  Pilih izin
+                  {" "}
+                  {t("Pilih izin")}{" "}
                 </option>
                 {state.operations.map((pair) => (
                   <option key={pair.join(":")} value={JSON.stringify(pair)}>
@@ -206,20 +211,23 @@ export function Access({
             {cmd === "grant" &&
               state.scoped.includes(permission[0]) &&
               ["read", "write", "delete"].includes(permission[1]) && (
-                <Select name="rule" aria-label="Aturan record">
-                  <option value="own">Milik sendiri</option>
-                  <option value="all">Seluruh perusahaan aktif</option>
+                <Select name="rule" aria-label={t("Aturan record")}>
+                  <option value="own">{t("Milik sendiri")}</option>
+                  <option value="all">{t("Seluruh perusahaan aktif")}</option>
                 </Select>
               )}
             <Button type="submit" disabled={busy}>
-              Simpan
+              {" "}
+              {t("Simpan")}{" "}
             </Button>
           </form>
           <p>
-            Keanggotaan grup berlaku di perusahaan aktif. Izin grup berlaku di
-            semua perusahaan yang memakai grup itu.
+            {" "}
+            {t(
+              "Keanggotaan grup berlaku di perusahaan aktif. Izin grup berlaku di semua perusahaan yang memakai grup itu.",
+            )}{" "}
           </p>
-          <h3>Pengguna dan perusahaan</h3>
+          <h3>{t("Pengguna dan perusahaan")}</h3>
           {state.users.map((u) => (
             <div className="row" key={u.email}>
               <span>
@@ -227,21 +235,23 @@ export function Access({
                 <small>{u.email}</small>
                 <small>
                   {u.superuser
-                    ? "Semua perusahaan"
+                    ? t("Semua perusahaan")
                     : companies
                         .filter((c) => u.companies.includes(c.id))
                         .map((c) => c.workspace + " / " + c.name)
-                        .join(", ") || "Belum ada perusahaan"}
+                        .join(", ") || t("Belum ada perusahaan")}
                 </small>
               </span>
-              {u.superuser ? "Superuser" : u.groups.join(", ") || "Tanpa grup"}
+              {u.superuser
+                ? "Superuser"
+                : u.groups.join(", ") || t("Tanpa grup")}
             </div>
           ))}
-          <h3>Grup dan izin</h3>
+          <h3>{t("Grup dan izin")}</h3>
           {state.groups.map((g) => (
             <div className="row" key={g.code}>
               {g.code}
-              <small>{g.permissions.join(", ") || "Tanpa izin"}</small>
+              <small>{g.permissions.join(", ") || t("Tanpa izin")}</small>
             </div>
           ))}
         </section>

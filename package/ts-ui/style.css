@@ -299,7 +299,7 @@ summary + * {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-.x-auth > img {
+.x-cover > img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -336,7 +336,7 @@ summary + * {
     display: block;
     margin: 20px auto;
   }
-  .x-auth > img {
+  .x-cover > img {
     height: 210px;
     object-position: center 18%;
   }
@@ -353,4 +353,81 @@ summary + * {
 }
 .x-inline .x-input {
   padding-block: 11px;
+}
+.x-cover {
+  position: relative;
+  background: var(--print-stock);
+  display: grid;
+  place-items: center;
+  border-right: var(--print-key);
+}
+.x-cover > img {
+  display: block;
+  padding: 0;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+.x-cover span {
+  position: absolute;
+  left: 6%;
+  bottom: 8%;
+  transform: rotate(-7deg);
+  padding: 4px 12px;
+  background: var(--acid);
+  color: var(--carbon);
+  font: 400 clamp(16px, 2vw, 25px)/1.3 var(--display);
+  border: var(--print-key);
+  box-shadow: var(--print-shadow);
+}
+.x-auth,
+.poster {
+  box-shadow: var(--print-shadow);
+  border: var(--print-key);
+}
+.x-auth .login {
+  position: relative;
+}
+.x-auth .login h1 {
+  font-size: clamp(36px, 4vw, 59px);
+  text-wrap: balance;
+}
+.x-auth .login .x-button {
+  justify-content: space-between;
+  text-align: left;
+}
+:is(.x-button, .x-link):not(:disabled):active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.x-auth .x-input:focus,
+.x-auth input:focus {
+  outline: 3px solid var(--acid);
+  outline-offset: 2px;
+}
+.x-auth form {
+  gap: 12px;
+}
+.x-auth .x-badge {
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: 2px;
+  transform: rotate(var(--print-angle));
+  letter-spacing: 1px;
+}
+.xv-language {
+  width: auto;
+  font-weight: 800;
+}
+@media (max-width: 750px) {
+  .x-cover {
+    border-right: none;
+    border-bottom: var(--print-key);
+  }
+  .x-cover > img {
+    object-position: center;
+  }
+  .x-cover span {
+    bottom: 10%;
+    font-size: 14px;
+  }
 }

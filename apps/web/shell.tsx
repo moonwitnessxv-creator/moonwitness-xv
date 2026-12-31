@@ -1,3 +1,8 @@
+import {
+  t,
+  useLanguage,
+  LanguagePicker,
+} from "../../package/addon-i18n/src/ui.js";
 import "./theme.js";
 import "./app.css";
 import {
@@ -35,14 +40,15 @@ async function request(path: string, init?: RequestInit) {
   if (!r.ok)
     throw Error(
       r.status === 401
-        ? "Email, kata sandi, atau sesi tidak valid."
+        ? t("Email, kata sandi, atau sesi tidak valid.")
         : r.status === 503
-          ? "Database belum aktif."
-          : "Gagal memuat data.",
+          ? t("Database belum aktif.")
+          : t("Gagal memuat data."),
     );
   return r.json();
 }
 function List({ view }: { view: View }) {
+  useLanguage();
   const [rows, setRows] = useState<Record<string, unknown>[]>([]);
   const [message, notify] = useState("");
   return (
@@ -54,7 +60,7 @@ function List({ view }: { view: View }) {
           const token = new FormData(e.currentTarget).get("token");
           e.currentTarget.reset();
           setRows([]);
-          notify("Memuat…");
+          notify(t("Memuat…"));
           try {
             const result = await request("models/" + view.model + "/search", {
               method: "POST",
@@ -65,7 +71,7 @@ function List({ view }: { view: View }) {
               body: "{}",
             });
             setRows(result);
-            notify(result.length ? "" : "Belum ada data.");
+            notify(result.length ? "" : t("Belum ada data."));
           } catch (error) {
             notify(String(error));
           }
@@ -74,15 +80,15 @@ function List({ view }: { view: View }) {
         <p>
           {!authenticated && (
             <input
-              aria-label="Token admin"
+              aria-label={t("Token admin")}
               type="password"
               name="token"
-              placeholder="Token admin"
+              placeholder={t("Token admin")}
               required
               autoComplete="off"
             />
           )}{" "}
-          <Button type="submit">Muat data</Button>
+          <Button type="submit">{t("Muat data")}</Button>
         </p>
       </form>
       <DataTable
@@ -100,6 +106,7 @@ function List({ view }: { view: View }) {
   );
 }
 function Workspace({ menus, views }: { menus: Menu[]; views: View[] }) {
+  useLanguage();
   const [selected, select] = useState(-1);
   return (
     <details
@@ -107,7 +114,7 @@ function Workspace({ menus, views }: { menus: Menu[]; views: View[] }) {
         if (!e.currentTarget.open) select(-1);
       }}
     >
-      <summary>Menu administrasi</summary>
+      <summary>{t("Menu administrasi")}</summary>
       <footer>
         {menus.map((m, i) => (
           <button key={m.view} onClick={() => select(i)}>
@@ -126,21 +133,25 @@ const post = (path: string, data: object) =>
     body: JSON.stringify(data),
   });
 function Login({ setup, local }: { setup: boolean; local: boolean }) {
+  useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
     <AuthPanel
-      subtitle={setup ? "PENGATURAN AWAL" : "AKUN PENGGUNA"}
-      title={setup ? "Buat superuser pertama" : "Masuk ke Moonwitness"}
+      subtitle={setup ? t("PENGATURAN AWAL") : t("AKUN PENGGUNA")}
+      title={setup ? t("Buat superuser pertama") : t("Masuk ke Moonwitness")}
     >
       {setup && local && (
-        <p>Akun ini akan mengelola pengguna, perusahaan, dan hak akses.</p>
+        <p>
+          {t("Akun ini akan mengelola pengguna, perusahaan, dan hak akses.")}
+        </p>
       )}
       {setup && !local && (
         <p>
-          Untuk mendaftar tanpa kode, buka aplikasi langsung di desktop cloud.
-          Jika Anda mengakses dari luar, masukkan kode sekali pakai dari
-          pengelola server.
+          {" "}
+          {t(
+            "Untuk mendaftar tanpa kode, buka aplikasi langsung di desktop cloud. Jika Anda mengakses dari luar, masukkan kode sekali pakai dari pengelola server.",
+          )}{" "}
         </p>
       )}
       <form
@@ -157,9 +168,15 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
             setError(
               setup
                 ? local
-                  ? "Periksa nama dan email. Jika akun sudah dibuat, muat ulang untuk masuk."
-                  : "Periksa kode, nama, dan email. Jika akun sudah dibuat, muat ulang untuk masuk."
-                : "Gagal masuk. Periksa email dan kata sandi atau coba lagi nanti.",
+                  ? t(
+                      "Periksa nama dan email. Jika akun sudah dibuat, muat ulang untuk masuk.",
+                    )
+                  : t(
+                      "Periksa kode, nama, dan email. Jika akun sudah dibuat, muat ulang untuk masuk.",
+                    )
+                : t(
+                    "Gagal masuk. Periksa email dan kata sandi atau coba lagi nanti.",
+                  ),
             );
           } finally {
             setBusy(false);
@@ -167,15 +184,15 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
         }}
       >
         {setup && !local && (
-          <Field label="Kode onboarding">
+          <Field label={t("Kode onboarding")}>
             <Input name="code" type="password" autoComplete="off" required />
           </Field>
         )}
         {setup && (
-          <Field label="Nama lengkap">
+          <Field label={t("Nama lengkap")}>
             <Input
               name="name"
-              placeholder="Nama Anda"
+              placeholder={t("Nama Anda")}
               autoComplete="name"
               maxLength={120}
               required
@@ -185,16 +202,16 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
         <Field label="Email">
           <Input
             name="email"
-            placeholder="nama@contoh.id"
+            placeholder={t("nama@contoh.id")}
             type="email"
             autoComplete="username"
             required
           />
         </Field>
-        <Field label="Kata sandi">
+        <Field label={t("Kata sandi")}>
           <PasswordInput
             name="password"
-            placeholder="Minimal 12 karakter"
+            placeholder={t("Minimal 12 karakter")}
             minLength={12}
             maxLength={256}
             autoComplete={setup ? "new-password" : "current-password"}
@@ -202,7 +219,11 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
           />
         </Field>
         <Button type="submit" disabled={busy}>
-          {busy ? "Memproses…" : setup ? "Buat akun dan masuk" : "Masuk"}
+          {busy
+            ? t("Memproses…")
+            : setup
+              ? t("Buat akun dan masuk")
+              : t("Masuk")}
           <Icon name="ArrowRight" />
         </Button>
         <output role="alert">{error}</output>
@@ -211,6 +232,7 @@ function Login({ setup, local }: { setup: boolean; local: boolean }) {
   );
 }
 function Account({ user }: { user: User }) {
+  useLanguage();
   const [error, notify] = useState("");
   return (
     <>
@@ -220,26 +242,26 @@ function Account({ user }: { user: User }) {
           <small>
             {user.superuser
               ? "Superuser"
-              : user.groups.join(" · ") || "Tanpa grup"}
+              : user.groups.join(" · ") || t("Tanpa grup")}
           </small>
         </div>
         <select
-          aria-label="Workspace dan perusahaan"
+          aria-label={t("Workspace dan perusahaan")}
           value={user.company ?? ""}
           onChange={async (e) => {
             try {
               await post("company", { company: Number(e.target.value) });
               location.reload();
             } catch {
-              notify("Akses berubah. Muat ulang halaman.");
+              notify(t("Akses berubah. Muat ulang halaman."));
             }
           }}
         >
           {!user.company && (
             <option value="" disabled>
               {user.companies.length
-                ? "Pilih perusahaan"
-                : "Belum ada akses perusahaan"}
+                ? t("Pilih perusahaan")
+                : t("Belum ada akses perusahaan")}
             </option>
           )}
           {user.companies.map((c) => (
@@ -254,11 +276,12 @@ function Account({ user }: { user: User }) {
               await post("logout", {});
               location.reload();
             } catch {
-              notify("Gagal keluar. Coba lagi.");
+              notify(t("Gagal keluar. Coba lagi."));
             }
           }}
         >
-          Keluar
+          {" "}
+          {t("Keluar")}{" "}
         </button>
       </div>
       <output>{error}</output>
@@ -274,7 +297,10 @@ createRoot(document.getElementById("mast")!).render(
         <Icon name="Layers" />
         Design Kit
       </a>
-      <ThemePicker />
+      <Row>
+        <LanguagePicker />
+        <ThemePicker />
+      </Row>
     </Row>
   </div>,
 );
