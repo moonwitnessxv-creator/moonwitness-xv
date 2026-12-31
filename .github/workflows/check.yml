@@ -1,0 +1,23 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: go vet ./... && go test ./...
+      - run: npm ci && npm test
+      - name: Integration
+        run: |
+          export POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          docker compose up -d --build
+          curl --retry 15 --retry-delay 2 --retry-connrefused -f http://127.0.0.1:8080/health
+          DATABASE_URL=compose node tests/smoke.mjs

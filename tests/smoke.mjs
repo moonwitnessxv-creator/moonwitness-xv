@@ -1,0 +1,14 @@
+import { client, counts } from "../dist/package/ts-client/index.js";
+import assert from "node:assert/strict";
+const base = "http://127.0.0.1:8080";
+const a = await (await fetch(base + "/sample.json")).json();
+const api = client(base);
+const before = await api.score(counts(a));
+assert.equal(before.raw, -3);
+assert.equal(before.index.toFixed(2), "-13.80");
+const { id, score } = await api.analyze(a);
+assert.deepEqual(score, before);
+if (process.env.DATABASE_URL) assert.ok(id > 0);
+a.atoms[0].charge = "?";
+assert.equal((await api.score(counts(a))).status, "HOLD");
+console.log("Baseline and pending revision OK, saved id:", id);

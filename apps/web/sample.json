@@ -1,0 +1,93 @@
+{
+  "reference": "QURAN-018-057",
+  "source": "Siapakah yang lebih zalim daripada orang yang telah diperingatkan dengan ayat-ayat Tuhannya, lalu dia berpaling darinya dan melupakan apa yang telah dikerjakan oleh kedua tangannya? Sesungguhnya Kami telah meletakkan penutup pada hati mereka, (sehingga mereka tidak) memahaminya dan (meletakkan pula) sumbatan di telinga mereka. (Dengan demikian,) kendatipun engkau (Nabi Muhammad) menyeru mereka kepada petunjuk, niscaya mereka tidak akan mendapat petunjuk untuk selama-lamanya.",
+  "atoms": [
+    {
+      "key": "INJUSTICE",
+      "evidence": "lebih zalim",
+      "charge": "-"
+    },
+    {
+      "key": "REMINDER",
+      "evidence": "diperingatkan",
+      "charge": "+"
+    },
+    {
+      "key": "DIVINE_SIGNS",
+      "evidence": "ayat-ayat Tuhannya",
+      "charge": "+"
+    },
+    {
+      "key": "REJECTION",
+      "evidence": "berpaling",
+      "charge": "-"
+    },
+    {
+      "key": "FORGETFULNESS",
+      "evidence": "melupakan",
+      "charge": "-"
+    },
+    {
+      "key": "PERSONAL_DEEDS",
+      "evidence": "apa yang telah dikerjakan oleh kedua tangannya",
+      "charge": "0"
+    },
+    {
+      "key": "DIVINE_ACTION",
+      "evidence": "Kami telah meletakkan",
+      "charge": "0"
+    },
+    {
+      "key": "VEIL",
+      "evidence": "penutup",
+      "charge": "-"
+    },
+    {
+      "key": "HEART",
+      "evidence": "hati mereka",
+      "charge": "0"
+    },
+    {
+      "key": "COMPREHENSION_BARRIER",
+      "evidence": "(sehingga mereka tidak) memahaminya",
+      "charge": "-"
+    },
+    {
+      "key": "HEARING_BARRIER",
+      "evidence": "sumbatan di telinga mereka",
+      "charge": "-"
+    },
+    {
+      "key": "INVITATION",
+      "evidence": "menyeru",
+      "charge": "+"
+    },
+    {
+      "key": "GUIDANCE",
+      "evidence": "kepada petunjuk",
+      "charge": "+"
+    },
+    {
+      "key": "ABSENCE_OF_GUIDANCE",
+      "evidence": "tidak akan mendapat petunjuk",
+      "charge": "-"
+    },
+    {
+      "key": "PERMANENCE",
+      "evidence": "selama-lamanya",
+      "charge": "0"
+    }
+  ],
+  "bonds": [
+    {
+      "from": "FORGETFULNESS",
+      "to": "PERSONAL_DEEDS",
+      "operator": "OBJECT"
+    },
+    {
+      "from": "INVITATION",
+      "to": "GUIDANCE",
+      "operator": "TARGET"
+    }
+  ]
+}
