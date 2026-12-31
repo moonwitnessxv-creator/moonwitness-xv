@@ -1,3 +1,4 @@
+import { localSetup } from "./local.js";
 import { defineAddon, fail } from "../../ts-kernel/src/index.js";
 import { object, id } from "../../ts-orm/src/index.js";
 import cookie from "@fastify/cookie";
@@ -56,6 +57,8 @@ export default defineAddon({
         fail("Cross-site request", 403);
       if (req.url.startsWith("/api/") || req.url.startsWith("/v1/"))
         reply.header("Cache-Control", "no-store");
+      if (process.env.XV_LOCAL_ONBOARDING === "1" && req.url === "/")
+        reply.header("Content-Security-Policy", "frame-ancestors 'none'");
       const user = await identify(em, req.cookies[key]);
       if (user) {
         const expected = req.headers["x-xv-company"];
@@ -68,7 +71,11 @@ export default defineAddon({
       const [state] = await em.execute(
         "select initialized from xv_auth_install",
       );
-      return { onboarding: !state.initialized, user: req.xv?.user ?? null };
+      return {
+        onboarding: !state.initialized,
+        localSetup: !state.initialized && localSetup(req),
+        user: req.xv?.user ?? null,
+      };
     });
     app.post("/api/v1/auth/company", async (req) => {
       const actor = req.xv?.user ?? fail("Login required", 401);
@@ -82,9 +89,14 @@ export default defineAddon({
       return { ok: true };
     });
     app.post("/api/v1/auth/onboard", limited, async (req) => {
-      await em.transactional((tx) =>
-        onboard(tx, env.registry, object(req.body)),
-      );
+      const data = object(req.body);
+      await em.transactional(async (tx) => {
+        // Issue and consume the one-time code atomically without exposing it.
+        if (data.code === undefined && localSetup(req)) {
+          data.code = await manage(tx, env.registry, ["setup"]);
+        }
+        await onboard(tx, env.registry, data);
+      });
       return { ok: true };
     });
     app.post("/api/v1/auth/login", limited, async (req, reply) => {

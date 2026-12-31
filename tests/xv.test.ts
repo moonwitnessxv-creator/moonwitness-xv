@@ -135,3 +135,36 @@ test.skipIf(!process.env.XV_TEST_DATABASE_URL)(
     }
   },
 );
+
+import { localSetup } from "../package/addon-auth/src/local.js";
+import type { FastifyRequest } from "fastify";
+import { vi } from "vitest";
+
+test("automatic setup requires an opted-in local browser and same origin", () => {
+  const request = (address = "127.0.0.1", extra = {}) =>
+    localSetup({
+      raw: { socket: { remoteAddress: address, localPort: 3000 } },
+      method: "POST",
+      protocol: "http",
+      headers: {
+        host: "127.0.0.1:3000",
+        origin: "http://127.0.0.1:3000",
+        ...extra,
+      },
+    } as FastifyRequest);
+  try {
+    vi.stubEnv("XV_LOCAL_ONBOARDING", "0");
+    expect(request()).toBe(false);
+    vi.stubEnv("XV_LOCAL_ONBOARDING", "1");
+    expect(request()).toBe(true);
+    expect(request("192.0.2.1")).toBe(false);
+    expect(request(undefined, { origin: undefined })).toBe(false);
+    expect(request(undefined, { origin: "http://other.invalid" })).toBe(false);
+    expect(request(undefined, { "x-forwarded-host": "other.invalid" })).toBe(
+      false,
+    );
+    expect(request(undefined, { host: "other.invalid" })).toBe(false);
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});

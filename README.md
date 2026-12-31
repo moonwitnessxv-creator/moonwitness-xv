@@ -60,6 +60,10 @@ Edit package/addon-demo/src/manifest.ts setelah create. Deklarasikan dependensi,
 
 Auth aktif secara default bersama PostgreSQL. Untuk instalasi lama dengan daftar addon lokal, periksa `pnpm xv addon list` lalu jalankan `pnpm xv addon install auth` bila belum aktif. Restart server.
 
+Pada desktop cloud yang sudah disiapkan, buka http://127.0.0.1:3000 dari browser desktop tersebut dan isi nama, email, serta kata sandi. Server menerbitkan dan memakai kode dalam satu transaksi. Mode ini hanya untuk mesin pribadi tepercaya karena semua proses lokal dapat mengaksesnya. Operator mengaktifkannya dengan XV_LOCAL_ONBOARDING=1 pada proses server. Jangan aktifkan pada host bersama atau di belakang proxy.
+
+Untuk akses jarak jauh atau instalasi standar:
+
 1. Setelah migrasi, jalankan `pnpm xv auth setup` dari terminal yang terhubung ke database yang sama. Untuk Compose gunakan perintah exec di atas. Kode berlaku sekali selama 15 menit. Pembuatan ulang membatalkan kode sebelumnya.
 2. Buka aplikasi dan masukkan kode, nama, email serta kata sandi 12–256 karakter. Setelah superuser pertama dibuat, onboarding terkunci. Tidak ada kata sandi bawaan.
 3. Di **Kelola pengguna dan hak akses**, buat pengguna dan grup. Tambahkan pengguna ke grup lalu pilih izin satu per satu. Superuser bisa menunjuk superuser tambahan dan mencabut haknya. Akun terakhir dilindungi.

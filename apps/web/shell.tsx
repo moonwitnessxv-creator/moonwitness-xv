@@ -125,17 +125,21 @@ const post = (path: string, data: object) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-function Login({ setup }: { setup: boolean }) {
+function Login({ setup, local }: { setup: boolean; local: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
     <section className="login">
       <small>{setup ? "PENGATURAN AWAL" : "AKUN PENGGUNA"}</small>
       <h2>{setup ? "Buat superuser pertama" : "Masuk ke Moonwitness"}</h2>
-      {setup && (
+      {setup && local && (
+        <p>Akun ini akan mengelola pengguna, perusahaan, dan hak akses.</p>
+      )}
+      {setup && !local && (
         <p>
-          Jalankan <code>pnpm xv auth setup</code> di server. Kode hanya berlaku
-          sekali selama 15 menit. System Bot sudah aktif sebagai aktor internal.
+          Untuk mendaftar tanpa kode, buka aplikasi langsung di desktop cloud.
+          Jika Anda mengakses dari luar, masukkan kode sekali pakai dari
+          pengelola server.
         </p>
       )}
       <form
@@ -151,7 +155,9 @@ function Login({ setup }: { setup: boolean }) {
           } catch {
             setError(
               setup
-                ? "Periksa kode, nama, dan email. Jika akun sudah dibuat, muat ulang untuk masuk."
+                ? local
+                  ? "Periksa nama dan email. Jika akun sudah dibuat, muat ulang untuk masuk."
+                  : "Periksa kode, nama, dan email. Jika akun sudah dibuat, muat ulang untuk masuk."
                 : "Gagal masuk. Periksa email dan kata sandi atau coba lagi nanti.",
             );
           } finally {
@@ -161,10 +167,17 @@ function Login({ setup }: { setup: boolean }) {
       >
         {setup && (
           <>
-            <label>
-              Kode onboarding
-              <input name="code" type="password" autoComplete="off" required />
-            </label>
+            {!local && (
+              <label>
+                Kode onboarding
+                <input
+                  name="code"
+                  type="password"
+                  autoComplete="off"
+                  required
+                />
+              </label>
+            )}
             <label>
               Nama lengkap
               <input name="name" maxLength={120} required />
@@ -255,7 +268,9 @@ async function boot() {
   const session = health.authentication ? await request("auth/session") : null;
   const user: User | undefined = session?.user;
   if (session && !user) {
-    root.render(<Login setup={session.onboarding} />);
+    root.render(
+      <Login setup={session.onboarding} local={session.localSetup} />,
+    );
     return;
   }
   authenticated = !!user;
