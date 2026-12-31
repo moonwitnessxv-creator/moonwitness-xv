@@ -1,6 +1,6 @@
 import { client, counts } from "../dist/package/ts-client/index.js";
 import assert from "node:assert/strict";
-const base = "http://127.0.0.1:8080";
+const base = "http://127.0.0.1:" + (process.env.PORT ?? 8080);
 const a = await (await fetch(base + "/sample.json")).json();
 const api = client(base);
 const before = await api.score(counts(a));

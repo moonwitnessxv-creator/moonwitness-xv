@@ -7,3 +7,6 @@ coverage/
 *.test
 *.out
 .DS_Store
+.turbo/
+.xv/
+**/.turbo/

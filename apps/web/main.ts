@@ -12,7 +12,7 @@ const summary = (s: Score) => s.raw + " / " + pct(s.index);
 const report = (error: unknown) => {
   el("notice").textContent = String(error);
 };
-async function start() {
+export async function start() {
   const sample: Analysis = await (await fetch("/sample.json")).json();
   let draft = structuredClone(sample);
   let version = 0;
@@ -79,4 +79,3 @@ async function start() {
   };
   render();
 }
-start().catch(report);

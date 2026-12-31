@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@moonwitness/client": "*"
+    "@moonwitness/client": "workspace:*"
   }
 }

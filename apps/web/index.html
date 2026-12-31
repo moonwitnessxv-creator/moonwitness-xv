@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>MĪZĀN · Moonwitness XV</title>
+  <title>Moonwitness XV</title>
   <style>
     * {
       box-sizing: border-box;
@@ -111,38 +111,67 @@
         margin-bottom: 28px;
       }
     }
+    #workspace {
+      margin: 24px 0;
+    }
+    details {
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    input {
+      font: inherit;
+      padding: 8px;
+      max-width: 100%;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 1px solid #555673;
+      max-width: 420px;
+      overflow-wrap: anywhere;
+    }
+    [hidden] {
+      display: none !important;
+    }
   </style>
-  <header>MOONWITNESS XV <span>43 : 57</span></header>
-  <h1>MĪZĀN</h1>
-  <nav></nav>
-  <main>
-    <aside>
-      <h2>Al-Kahf 18:57</h2>
-      <p id="source"></p>
-      <section>
-        BEFORE<strong id="before">…</strong>SIMULASI<strong id="after"
-          >…</strong
-        >
-        <div id="detail"></div>
-      </section>
-      <small>Skor mentah / Indeks MĪZĀN</small>
-      <footer>
-        <button id="reset">Reset</button
-        ><button id="save">Kirim analisis</button>
-      </footer>
-      <output id="notice" aria-live="polite"></output>
-    </aside>
-    <div>
-      <h2>15 unit makna</h2>
-      <p>
-        Ubah nilai untuk simulasi. Pilih ? jika belum diputuskan. Skor ini tidak
-        menetapkan kebenaran tafsir.
-      </p>
-      <div id="atoms"></div>
-    </div>
-  </main>
-  <script type="importmap">
-    { "imports": { "@moonwitness/client": "/package/ts-client/index.js" } }
-  </script>
-  <script type="module" src="/apps/web/main.js"></script>
+  <header>MOONWITNESS XV <span>WORKSPACE</span></header>
+  <div id="workspace"></div>
+  <div id="editor" hidden>
+    <h1>MĪZĀN</h1>
+    <nav></nav>
+    <main>
+      <aside>
+        <h2>Al-Kahf 18:57</h2>
+        <p id="source"></p>
+        <section>
+          BEFORE<strong id="before">…</strong>SIMULASI<strong id="after"
+            >…</strong
+          >
+          <div id="detail"></div>
+        </section>
+        <small>Skor mentah / Indeks MĪZĀN</small>
+        <footer>
+          <button id="reset">Reset</button
+          ><button id="save">Kirim analisis</button>
+        </footer>
+        <output id="notice" aria-live="polite"></output>
+      </aside>
+      <div>
+        <h2>15 unit makna</h2>
+        <p>
+          Ubah nilai untuk simulasi. Pilih ? jika belum diputuskan. Skor ini
+          tidak menetapkan kebenaran tafsir.
+        </p>
+        <div id="atoms"></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/shell.tsx"></script>
 </html>

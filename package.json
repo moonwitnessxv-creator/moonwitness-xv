@@ -2,15 +2,34 @@
   "name": "moonwitness-xv",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "apps/web",
-    "package/ts-*"
-  ],
+  "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "build": "tsc && node scripts/build.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "build": "turbo run compile",
+    "compile": "tsc && vite build apps/web --outDir ../../dist/public --emptyOutDir && node scripts/build.mjs",
+    "test": "pnpm build && node --test tests/*.test.mjs && vitest run tests/xv.test.ts",
+    "xv": "tsx apps/cli/xv.ts",
+    "start": "node dist/apps/cli/xv.js start",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fastify": "^5.6.0",
+    "@fastify/static": "^8",
+    "@fastify/swagger": "^9",
+    "@mikro-orm/core": "^6.6.0",
+    "@mikro-orm/postgresql": "^6.6.0",
+    "@sinclair/typebox": "^0.34.0",
+    "react": "^19",
+    "react-dom": "^19"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "@types/node": "^24",
+    "typescript": "5.9.3",
+    "tsx": "^4",
+    "vitest": "^4",
+    "turbo": "^2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^7",
+    "prettier": "^3"
   }
 }

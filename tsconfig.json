@@ -5,7 +5,15 @@
     "strict": true,
     "rootDir": ".",
     "outDir": "dist",
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "jsx": "react-jsx",
     "noEmitOnError": true
   },
-  "include": ["apps/web/**/*.ts", "package/ts-*/**/*.ts"]
+  "include": [
+    "apps/**/*.ts",
+    "apps/**/*.tsx",
+    "package/**/*.ts",
+    "services/**/*.ts"
+  ]
 }

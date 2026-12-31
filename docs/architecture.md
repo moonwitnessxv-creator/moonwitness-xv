@@ -2,8 +2,18 @@
 
 ## Arah dependensi
 
-apps/web → package/ts-client → services/api → package/go-mizan ← apps/cli.
-PostgreSQL hanya diakses dari service. Modul domain Go tidak bergantung pada HTTP, database atau model AI.
+CLI dan Fastify memuat manifest melalui package/ts-kernel. Resolver memeriksa dependensi dan konflik sebelum package/ts-orm mengompilasi EntitySchema untuk MikroORM. Model dapat dideklarasikan sebagai objek atau kelas dengan @model. @extend menambah field tanpa mengganti definisi asli. Environment menyediakan transaction melalui AsyncLocalStorage, model, search, searchRead, browse, create, write dan unlink.
+
+Base mendefinisikan res.* dan ir.* beserta izin per operasi. Web menyajikan dist/public yang dibangun Vite. React membaca menu dan kolom daftar dari metadata. MĪZĀN menyediakan formula, validasi, metadata riwayat, ekstensi reviewer dan endpoint kompatibilitas. Hook create menghitung ulang hasil dari payload. Data analisis lama memakai migrasi SQL tersendiri.
+
+## API framework
+
+- GET /api/v1/health, /api/v1/addons, /openapi.json
+- GET /api/v1/metadata/models, /api/v1/metadata/models/:model, /api/v1/metadata/views/:id dan /api/v1/metadata/menus
+- POST /api/v1/models/:model/search menerima `{"domain":[["active","=",true]],"fields":["id","name"],"limit":20,"offset":0}`. Filter mendukung kesetaraan dan batas 1–500.
+- POST /api/v1/models/:model/read menerima `{"id":1}`. POST ke create dan PATCH ke /:id menerima objek field. DELETE ke /:id menghapus record jika diizinkan.
+- POST /api/v1/models/mizan.analysis/actions/score menerima jumlah unit. Hanya action eksplisit yang tersedia.
+
 Konten asli dan contoh BEFORE berada di apps/web/sample.json. Editor hanya mengubah salinan dalam memori. Setiap pengiriman membuat baris baru jika database aktif. Tidak ada riwayat per pengguna pada tahap ini.
 
 ## Kontrak v1
