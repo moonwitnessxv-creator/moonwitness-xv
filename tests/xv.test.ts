@@ -186,3 +186,63 @@ test("explicit language wins, auto respects supported regional preferences", () 
   expect(resolveLocale("en", ["id"])).toBe("en");
   expect(resolveLocale(null, ["fr"])).toBe("id");
 });
+
+test("company board validates form references and stamps authors server-side", () => {
+  const workspace = registry(addons, ["community"]);
+  const model = "community.post";
+  expect(workspace.models.get(model)?.scoped).toBe(true);
+  const create = workspace.prepareCreate.get(model)!;
+  const actor = {
+    id: 4,
+    company: 1,
+    superuser: false,
+    email: "member@example.test",
+    permissions: [],
+    groups: [],
+    name: "Member",
+  };
+  expect(
+    create(
+      {
+        title: " News ",
+        body: "Message",
+        author: "Admin",
+        published: "forged",
+      },
+      actor,
+    ),
+  ).toMatchObject({
+    title: "News",
+    body: "Message",
+    author: "Member",
+    published: expect.stringMatching(/^\d{4}-/),
+  });
+  expect(() => create({ title: " ", body: "x" }, actor)).toThrow(
+    "Invalid post",
+  );
+  expect(() => create({ title: "Ok", body: "x" })).toThrow("Select a company");
+  expect(() =>
+    registry(
+      [
+        ...addons,
+        {
+          name: "bad",
+          title: "test",
+          version: "1",
+          depends: ["community"],
+          views: [
+            {
+              id: "bad.feed",
+              model,
+              type: "list",
+              title: "bad",
+              fields: ["title"],
+              form: "base.users",
+            },
+          ],
+        },
+      ],
+      ["bad"],
+    ),
+  ).toThrow("Invalid create form");
+});

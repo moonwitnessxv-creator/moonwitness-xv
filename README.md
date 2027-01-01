@@ -140,3 +140,19 @@ Gunakan `pnpm build` dari root untuk membangun kedua halaman dan ZIP. Jalankan `
 Addon web memuat `i18n` sebagai dependensi. `GET /api/v1/languages` menyediakan daftar bahasa dan bahasa cadangan. Auto memilih bahasa pertama yang didukung di daftar browser, termasuk id-ID dan en-US. Jika tidak ada yang cocok, UI memakai Indonesia. Pemilih bahasa menyimpan preferensi di browser ini lewat `xv-language`. Pilih Auto untuk kembali mengikuti browser. Data pengguna, teks sumber dan cerita karakter tetap asli.
 
 Tambahkan pesan UI di `package/addon-i18n/src/messages.ts`, panggil `useLanguage()` di komponen dan gunakan `t()` untuk label. Gunakan token `--print-*` dari paket desain untuk garis tepi, bayangan, tekstur dan warna khas poster. Pratinjau komponen tersedia di `/design/`, galeri di `/cast/`.
+
+### Portal dan workspace
+
+Landing page tersedia di `/`. Buka `/#/login` untuk onboarding atau login. Setelah masuk, `/#/app` menampilkan dashboard. Ctrl+K atau ⌘K membuka pencarian aplikasi. Gunakan menu perusahaan untuk mengganti konteks. Pergantian perusahaan, logout dan reload membuang draf yang belum disimpan.
+
+| Rute | Fungsi |
+| --- | --- |
+| `/#/app/mizan` | Simulasi dan penyimpanan sesuai izin |
+| `/#/app/view/mizan.history` | Riwayat analisis |
+| `/#/app/view/community.feed` | Papan internal perusahaan |
+| `/#/app/access` | Administrasi superuser |
+| `/design/`, `/cast/` | Katalog publik |
+
+Untuk instalasi baru, migrasi database menyertakan addon community. Pada instalasi dengan daftar addon eksplisit, gunakan `pnpm xv addon install community` dan restart. Izin `community.post:read` menampilkan papan, `community.post:create` menambahkan formulir bagi pembaca. Pilih aturan semua record perusahaan untuk papan bersama. Setiap kiriman menyimpan nama penulis saat terbit. Papan belum mendukung komentar, moderasi atau penghapusan dari UI.
+
+Lihat [kontrak frontend](docs/frontend.md) untuk menambahkan model dan view.

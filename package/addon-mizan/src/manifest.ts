@@ -87,6 +87,18 @@ export default defineAddon({
       title: "Riwayat analisis",
       type: "list",
       fields: ["payload", "result"],
+      columns: [
+        { field: "payload", key: "reference", title: "Referensi" },
+        { field: "result", key: "raw", title: "Skor" },
+        { field: "result", key: "index", title: "Indeks", format: "percent" },
+        {
+          field: "result",
+          key: "coverage",
+          title: "Cakupan",
+          format: "percent",
+        },
+        { field: "result", key: "status", title: "Status", format: "status" },
+      ],
     },
   ],
   menus: [{ title: "Riwayat", view: "mizan.history" }],

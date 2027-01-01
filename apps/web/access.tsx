@@ -1,20 +1,11 @@
 import { t, useLanguage } from "../../package/addon-i18n/src/ui.js";
 import { Button, Input, Select } from "@moonwitness/ui";
 import { useState } from "react";
-type Company = { id: number; name: string; workspace: string };
-type Data = {
-  workspaces: { id: number; name: string }[];
-  scoped: string[];
-  users: {
-    companies: number[];
-    email: string;
-    name: string;
-    groups: string[];
-    superuser: boolean;
-  }[];
-  groups: { code: string; permissions: string[] }[];
-  operations: [string, string][];
-};
+import {
+  client,
+  type Company,
+  type AdminData as Data,
+} from "@moonwitness/client";
 export function Access({
   company,
   companies,
@@ -29,14 +20,11 @@ export function Access({
   const [cmd, choose] = useState("create");
   const [busy, setBusy] = useState(false);
   async function load() {
-    const r = await fetch("/api/v1/auth/admin", {
-      headers: { "X-XV-Company": String(company) },
-    });
-    if (!r.ok) throw Error();
-    set(await r.json());
+    set(await client("", company).admin());
   }
   return (
     <details
+      open
       onToggle={(e) => {
         if (e.currentTarget.open)
           load().catch(() => notify(t("Gagal memuat akses.")));
@@ -68,15 +56,7 @@ export function Access({
               }
               setBusy(true);
               try {
-                const r = await fetch("/api/v1/auth/admin", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    "X-XV-Company": String(company),
-                  },
-                  body: JSON.stringify({ args, password }),
-                });
-                if (!r.ok) throw Error();
+                await client("", company).manage(args, password);
                 if (cmd === "company") {
                   location.reload();
                   return;

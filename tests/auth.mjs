@@ -39,6 +39,33 @@ await operate(["group", "editors"]);
 await operate(["add", member.email, "editors"]);
 const writer = await cookie(member);
 await send(auth + "admin", { args: ["promote", member.email] }, writer, 403);
+const menuPath = "/api/v1/metadata/workspace";
+const workspace = async (token) =>
+  (await send(menuPath, undefined, token)).json();
+await send(menuPath, undefined, "", 401);
+assert.deepEqual(await workspace(writer), []);
+const posts = models + "community.post/";
+const community = (await workspace(root)).find(
+  (r) => r.view.model === "community.post",
+);
+if (community) {
+  assert.deepEqual(community.create.fields, ["title", "body"]);
+  await send(posts + "create", { title: "News", body: "Hello" }, writer, 403);
+  await operate(["grant", "editors", "community.post", "read", "own"]);
+  assert.equal((await workspace(writer))[0].create, undefined);
+  await operate(["grant", "editors", "community.post", "create"]);
+  assert.ok((await workspace(writer))[0].create);
+  await send(posts + "create", { title: "Admin", body: "Hello" }, root);
+  await send(
+    posts + "create",
+    { title: "Test", body: "Hello", author: "Fake" },
+    writer,
+  );
+  const list = await (
+    await send(posts + "search", { fields: ["author"], newest: true }, writer)
+  ).json();
+  assert.deepEqual(list, [{ author: "Writer" }]);
+}
 const search = models + "res.user/search";
 await send(search, {}, "", 401);
 await send(search, {}, writer, 403);
@@ -122,6 +149,8 @@ await operate(["grant", "editors", "res.partner", "read", "all"]);
 assert.equal((await list(writer)).length, 2);
 await operate(["allow", member.email, String(other.id)]);
 await change(root, other.id);
+if (community)
+  assert.deepEqual(await (await send(posts + "search", {}, root)).json(), []);
 await change(writer, other.id);
 await send(partners + "search", {}, writer, 403);
 await operate(["add", member.email, "editors"]);

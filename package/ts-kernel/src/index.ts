@@ -41,12 +41,20 @@ export type Model = {
   migration?: string;
   scoped?: boolean;
 };
-type View = {
+export type View = {
   id: string;
   model: string;
   title: string;
   fields: string[];
   type: "list" | "form";
+  layout?: "table" | "board";
+  columns?: {
+    field: string;
+    key?: string;
+    title: string;
+    format?: "percent" | "status";
+  }[];
+  form?: string;
 };
 export type Addon = {
   systemActor?: (
@@ -73,7 +81,10 @@ export type Addon = {
   }[];
   prepareCreate?: Record<
     string,
-    (values: Record<string, unknown>) => Record<string, unknown>
+    (
+      values: Record<string, unknown>,
+      actor?: import("../../ts-orm/src/index.js").Actor,
+    ) => Record<string, unknown>
   >;
   register?: (server: FastifyInstance, env?: Environment) => void;
 };
@@ -107,7 +118,10 @@ export function registry(addons: Addon[], roots: string[]) {
   const tables = new Set<string>();
   const prepareCreate = new Map<
     string,
-    (values: Record<string, unknown>) => Record<string, unknown>
+    (
+      values: Record<string, unknown>,
+      actor?: import("../../ts-orm/src/index.js").Actor,
+    ) => Record<string, unknown>
   >();
   for (const addon of active) {
     for (const item of addon.models ?? []) {
@@ -172,10 +186,27 @@ export function registry(addons: Addon[], roots: string[]) {
     const model = models.get(view.model) ?? fail("Missing view model");
     if (
       views.has(view.id) ||
+      (view.layout === "board" && view.fields.length < 2) ||
+      view.columns?.some(
+        (c) =>
+          !view.fields.includes(c.field) ||
+          (c.key !== undefined && model.fields[c.field]?.type !== "json"),
+      ) ||
       view.fields.some((k) => !Object.hasOwn(model.fields, k))
     )
       fail("Invalid view: " + view.id);
     views.set(view.id, view);
+  }
+  for (const view of views.values()) {
+    if (view.form) {
+      const form = views.get(view.form);
+      if (
+        view.type !== "list" ||
+        form?.type !== "form" ||
+        form.model !== view.model
+      )
+        fail("Invalid create form: " + view.id);
+    }
   }
   const menus = active.flatMap((a) => a.menus ?? []);
   if (menus.some((m) => !views.has(m.view))) fail("Missing menu view");

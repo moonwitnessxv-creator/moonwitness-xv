@@ -138,7 +138,7 @@ class Recordset {
   constructor(
     private model: Model,
     private manager: () => EntityManager,
-    private prepare: ((data: Data) => Data) | undefined,
+    private prepare: ((data: Data, actor?: Actor) => Data) | undefined,
     private allows: (op: Operation) => boolean,
     private actor?: Actor,
   ) {}
@@ -195,7 +195,7 @@ class Recordset {
     }
     return values;
   }
-  async search(domain: unknown = [], limit = 100, offset = 0) {
+  async search(domain: unknown = [], limit = 100, offset = 0, newest = false) {
     const table = this.check("read");
     if (
       !Number.isSafeInteger(offset) ||
@@ -226,17 +226,19 @@ class Recordset {
       {
         limit,
         offset,
-        orderBy: { id: "asc" },
+        orderBy: { id: newest ? "desc" : "asc" },
       },
     );
   }
   async searchRead({
     domain,
+    newest,
     limit,
     offset,
     fields,
   }: {
     domain?: unknown;
+    newest?: boolean;
     limit?: number;
     offset?: number;
     fields?: string[];
@@ -251,7 +253,7 @@ class Recordset {
         ))
     )
       fail("Invalid projection");
-    const rows = await this.search(domain, limit, offset);
+    const rows = await this.search(domain, limit, offset, newest === true);
     return fields
       ? rows.map((row) => Object.fromEntries(fields.map((k) => [k, row[k]])))
       : rows;
@@ -265,7 +267,10 @@ class Recordset {
   async create(input: unknown) {
     const table = this.check("create");
     const key = await this.manager().insert(table, {
-      ...this.values(this.prepare ? this.prepare(object(input)) : input, true),
+      ...this.values(
+        this.prepare ? this.prepare(object(input), this.actor) : input,
+        true,
+      ),
       ...(await this.scope("create")),
     });
     return { id: Number(key) };

@@ -56,6 +56,33 @@ export async function server(reg: Registry, url?: string, token?: string) {
   }));
   app.register(
     async (api) => {
+      api.get("/metadata/workspace", (req) => {
+        if (security && !req.xv) fail("Login required", 401);
+        const context = req.xv ?? env;
+        if (!context || (security && !context.user?.company)) return [];
+        return reg.menus.flatMap((menu) => {
+          const view = reg.views.get(menu.view)!;
+          const model = reg.models.get(view.model)!;
+          const allowed = (op: "read" | "create") =>
+            model.access.includes(op) && context.allows(model.name, op);
+          if (!allowed("read")) return [];
+          const form = allowed("create")
+            ? reg.views.get(view.form ?? view.id)
+            : undefined;
+          const create = form?.type === "form" ? form : undefined;
+          const keys = new Set([...view.fields, ...(create?.fields ?? [])]);
+          return [
+            {
+              menu,
+              view,
+              create,
+              fields: Object.fromEntries(
+                [...keys].map((key) => [key, model.fields[key]]),
+              ),
+            },
+          ];
+        });
+      });
       api.get("/metadata/models", () => [...reg.models.values()]);
       api.get<{ Params: { model: string } }>(
         "/metadata/models/:model",

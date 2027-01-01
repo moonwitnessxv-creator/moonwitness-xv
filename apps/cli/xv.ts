@@ -8,7 +8,7 @@ const path = ".xv/addons.json";
 const addons = await discover();
 const roots: string[] = existsSync(path)
   ? JSON.parse(readFileSync(path, "utf8"))
-  : ["base", "auth", "web", "mizan"];
+  : ["base", "auth", "web", "mizan", "community"];
 const reg = registry(addons, roots);
 const url = process.env.DATABASE_URL;
 const print = (value: unknown) => console.log(JSON.stringify(value, null, 2));
